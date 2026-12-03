@@ -9,29 +9,38 @@
     crossorigin="anonymous"></script>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-2: #1c2128;
-      --border: #21262d;
-      --border-strong: #30363d;
-      --border-hover: #484f58;
-      --text: #e6edf3;
-      --text-2: #c9d1d9;
-      --muted: #8b949e;
-      --faint: #6e7681;
-      --accent: #1f6feb;
-      --accent-text: #58a6ff;
-      --accent-soft: rgba(31,111,235,0.15);
-      --green: #238636;
-      --green-hover: #2ea043;
-      --green-text: #3fb950;
-      --orange: #f0883e;
-      --edited: #ffa657;
-      --warn: #d29922;
-      --danger: #f85149;
+      color-scheme: light;
+      --bg: #f5f5f7;          /* page */
+      --surface: #ffffff;     /* panels */
+      --surface-2: #f2f3f5;   /* chips, segmented buttons, row hover */
+      --inset: #f9fafb;       /* cards inside panels */
+      --field: #ffffff;       /* inputs */
+      --hover: #e8eaed;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --border-hover: #9ca3af;
+      --text: #1d1d1f;
+      --text-2: #3a3f47;
+      --muted: #5f6670;
+      --faint: #646b76;
+      --accent: #2563eb;
+      --accent-text: #1a5fd6;
+      --accent-soft: rgba(37,99,235,0.10);
+      --green: #15803d;
+      --green-hover: #166534;
+      --green-text: #15803d;
+      --orange: #c2410c;
+      --edited: #b45309;
+      --warn: #a15c07;
+      --danger: #c92a1e;
+      --zone-safe: #34c759;     /* fills: slider bands */
+      --zone-caution: #f5b70a;
+      --zone-risk: #f97316;
+      --shadow: 0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06);
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+      --chevron-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%231d1d1f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --radius: 8px;
+      --radius: 10px;
       --gutter: 24px;
     }
     @media (max-width: 640px) { :root { --gutter: 16px; } }
@@ -50,6 +59,7 @@
     }
 
     [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
     header { margin-bottom: var(--gutter); border-bottom: 1px solid var(--border); }
     .header-top {
@@ -66,13 +76,14 @@
     .tabs button:hover { color: var(--text); background: var(--surface); }
     .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
     .tabs button:focus-visible { outline-offset: -2px; }
+    @media (max-width: 480px) { .tab-long { display: none; } }
     header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
     @media (max-width: 640px) { header h1 { font-size: 1.25rem; } }
     #last-updated { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 
     section.panel {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 20px; margin-bottom: var(--gutter);
+      border-radius: var(--radius); padding: 20px; margin-bottom: var(--gutter); box-shadow: var(--shadow);
       min-width: 0;
     }
     @media (max-width: 640px) { section.panel { padding: 16px; } }
@@ -82,7 +93,7 @@
     .loader-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
 
     input[type=text], select {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border-strong);
+      background: var(--field); color: var(--text); border: 1px solid var(--border-strong);
       border-radius: 6px; padding: 8px 10px; font-size: 0.9rem; font-family: inherit;
       min-width: 0; transition: border-color 0.15s, box-shadow 0.15s;
     }
@@ -92,18 +103,20 @@
     input[type=text]:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
     input[type=text]:disabled { opacity: 0.5; cursor: not-allowed; }
     input.edited { color: var(--edited); border-color: var(--warn); }
-    input.invalid { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(248,81,73,0.15); }
+    input.edited:hover { border-color: var(--warn); }
+    /* Beats :hover / :focus, so a bad value stays marked while it's being typed */
+    input.invalid, input.invalid:hover, input.invalid:focus { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(201,42,30,0.15); }
     select {
       cursor: pointer;
       -webkit-appearance: none; -moz-appearance: none; appearance: none;
       padding-right: 32px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%238b949e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+      background-image: var(--chevron);
       background-repeat: no-repeat;
       background-position: right 10px center;
       background-size: 12px;
       text-overflow: ellipsis;
     }
-    select:hover, select:focus { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23e6edf3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E"); }
+    select:hover, select:focus { background-image: var(--chevron-hover); }
     select option { background: var(--surface); color: var(--text); }
     input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
 
@@ -114,12 +127,12 @@
     button:focus-visible, a:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
     button.primary {
-      background: var(--green); color: #fff; border: 1px solid rgba(240,246,252,0.1);
+      background: var(--accent); color: #fff; border: 1px solid transparent;
       padding: 8px 22px; border-radius: 6px;
       font-size: 0.875rem; cursor: pointer; font-weight: 600;
       transition: background 0.15s;
     }
-    button.primary:hover { background: var(--green-hover); }
+    button.primary:hover { background: #1d4ed8; }
     button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
     @media (max-width: 640px) {
       .target-input { flex-basis: 100%; }
@@ -156,14 +169,13 @@
     @media (max-width: 900px) { .sim-grid { grid-template-columns: minmax(0, 1fr); } }
 
     .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 0.78rem; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+    .field label, .field .field-label { display: block; font-size: 0.78rem; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
     .field input { width: 100%; }
     .field .hint { font-size: 0.75rem; color: var(--faint); margin-top: 5px; line-height: 1.4; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .inline-note { font-size: 0.78rem; color: var(--muted); margin-bottom: 14px; line-height: 1.4; }
 
     .check { display: flex; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--text-2); margin-bottom: 10px; cursor: pointer; user-select: none; }
-    #scenario-inputs .check { margin-top: 4px; }
 
     .cards {
       display: grid;
@@ -172,7 +184,7 @@
     }
     @media (max-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
     .card {
-      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 12px 14px; display: flex; flex-direction: column; min-width: 0;
       container-type: inline-size;
     }
@@ -183,14 +195,42 @@
     }
     .card-sub { font-size: 0.75rem; color: var(--muted); margin-top: auto; padding-top: 6px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .card-sub:empty { display: none; }
-    .card.highlight { border-color: var(--accent); background: linear-gradient(var(--accent-soft), transparent 70%), var(--bg); }
+    .card.wide { grid-column: 1 / -1; }
+    .card.highlight { border-color: var(--accent); background: linear-gradient(var(--accent-soft), transparent 70%), var(--inset); }
     @media (max-width: 640px) { .card { padding: 10px 12px; } }
     .up { color: var(--orange); }
     .down { color: var(--accent-text); }
 
+    /* Results column (Rates, Borrow): toolbar · hero · key stats · details */
+    .results { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .results .warn { margin-top: 0; }
+    @media (max-width: 900px) { .results { padding-top: 20px; border-top: 1px solid var(--border); } }
+    .results-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-bottom: 4px; }
+    .results-toolbar .check { margin: 0; }
+    .toolbar-label { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+    .chart-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-bottom: 14px; }
+    .chart-title h2 { margin-bottom: 0 !important; }
+
+    /* Collapsible group of rarely used inputs */
+    details.advanced { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+    details.advanced > summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    details.advanced > summary::-webkit-details-marker { display: none; }
+    details.advanced > summary::after { content: ""; width: 12px; height: 12px; background: var(--chevron) no-repeat center / 12px; transition: transform 0.15s; }
+    details.advanced[open] > summary::after { transform: rotate(180deg); }
+    details.advanced > summary:hover { color: var(--text); }
+    details.advanced > summary .count { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--edited); margin-left: auto; }
+    details.advanced[open] > summary { margin-bottom: 12px; }
+    .sim-inputs .field-row { gap: 12px; }
+    .sim-inputs .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+    .sim-inputs .check { margin: 16px 0 0; }
+
+    .loader-label { display: block; font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+
     /* ── Chart ── */
     .chart-controls { display: flex; gap: 10px 14px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
-    .chart-controls .check { margin: 0; }
     .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; max-width: 100%; }
     .seg button {
       background: var(--surface-2); color: var(--muted); border: none; border-right: 1px solid var(--border-strong);
@@ -198,7 +238,7 @@
       transition: color 0.15s, background 0.15s;
     }
     .seg button:last-child { border-right: none; }
-    .seg button:hover { color: var(--text); background: #262c36; }
+    .seg button:hover { color: var(--text); background: var(--hover); }
     .seg button.active { background: var(--accent); color: #fff; }
     .seg button:focus-visible { outline-offset: -2px; }
     .spacer { flex: 1; }
@@ -233,8 +273,8 @@
     .quick-pick { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
     .quick-pick select { flex: 0 1 320px; font-size: 0.85rem; padding-top: 6px; padding-bottom: 6px; }
     .group-title {
-      font-size: 0.8rem; font-weight: 600; color: var(--text-2);
-      margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--border);
+      font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
+      margin: 20px 0 12px; padding-top: 16px; border-top: 1px solid var(--border);
     }
     .group-title:first-child { margin-top: 0; padding-top: 0; border-top: none; }
     .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
@@ -251,12 +291,136 @@
     .hf-risk { color: var(--orange); }
     .hf-liq { color: var(--danger); }
     .status { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
-    .status.hf-safe { background: rgba(63,185,80,0.12); }
-    .status.hf-caution { background: rgba(210,153,34,0.12); }
-    .status.hf-risk { background: rgba(240,136,62,0.12); }
-    .status.hf-liq { background: rgba(248,81,73,0.12); }
-    #b-price-table tr.row-liq td { background: rgba(248,81,73,0.06); }
+    :is(.status, .pill).hf-safe { background: rgba(52,199,89,0.14); }
+    :is(.status, .pill).hf-caution { background: rgba(245,183,10,0.16); }
+    :is(.status, .pill).hf-risk { background: rgba(249,115,22,0.14); }
+    :is(.status, .pill).hf-liq { background: rgba(201,42,30,0.11); }
+    .pill.up { background: rgba(194,65,12,0.10); }
+    .pill.down { background: var(--accent-soft); }
+    .pill.flat { background: var(--surface-2); color: var(--muted); }
+    #b-price-table tr.row-liq td { background: rgba(201,42,30,0.06); }
+    #b-price-table tr.row-liq td:first-child { background: linear-gradient(rgba(201,42,30,0.06), rgba(201,42,30,0.06)), var(--surface); }
     #b-price-table tr.row-liq td:first-child { box-shadow: inset 2px 0 0 var(--danger); }
+    #b-price-table tr.cur td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+    .b-range { margin-top: 8px; }
+    .b-range .risk-range:disabled { opacity: 0.4; cursor: not-allowed; }
+    .sim-inputs .range-head .zone-legend { gap: 8px; }
+
+    /* ── Loop tab ── */
+    .loop-intro { margin: 0 0 16px; }
+    .loop-config { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3.2fr); gap: 8px 0; }
+    .loop-config > div + div { border-left: 1px solid var(--border); padding-left: 28px; margin-left: 28px; }
+    .loop-config .group-title { margin-top: 0; padding-top: 0; border-top: none; }
+    .loop-config .field, .lev-bar .field { margin-bottom: 0; }
+    .field-row-3 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+    #tab-loop .field-row { gap: 12px; }
+
+    /* Input with a unit inside it (e.g. "%", "×") */
+    .input-group { position: relative; }
+    .input-group input { width: 100%; }
+    .input-group .unit {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      color: var(--faint); font-size: 0.8rem; pointer-events: none; white-space: nowrap;
+    }
+    .chip.active { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+    .loop-config .chips { gap: 4px; }
+    .loop-config .chip { padding: 1px 8px; font-variant-numeric: tabular-nums; }
+
+    /* Leverage bar: capital · leverage slider · holding period */
+    .lev-bar { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 16px 32px; align-items: start; }
+    .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .range-head label { margin-bottom: 0 !important; }
+    .range-control { display: flex; align-items: center; gap: 14px; }
+    .range-control .input-group { flex: 0 0 104px; }
+    .range-control .range-input { font-size: 1.1rem; font-weight: 600; text-align: right; }
+    .range-control .unit { font-size: 1rem; color: var(--muted); }
+    .range-track { flex: 1; min-width: 0; }
+    .risk-range {
+      -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 24px;
+      background: transparent; cursor: pointer; margin: 0;
+    }
+    .risk-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--track, var(--border-strong)); }
+    .risk-range::-moz-range-track { height: 6px; border-radius: 999px; background: var(--track, var(--border-strong)); }
+    .risk-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%;
+      background: #fff; border: none; box-shadow: 0 1px 3px rgba(16,24,40,0.3), 0 0 0 1px rgba(16,24,40,0.15);
+      transition: box-shadow 0.15s;
+    }
+    .risk-range::-moz-range-thumb {
+      width: 20px; height: 20px; border-radius: 50%; background: #fff; border: none;
+      box-shadow: 0 1px 3px rgba(16,24,40,0.3), 0 0 0 1px rgba(16,24,40,0.15);
+    }
+    .risk-range:focus { outline: none; }
+    .risk-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(37,99,235,0.35), 0 1px 3px rgba(16,24,40,0.3); }
+    .risk-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(37,99,235,0.35), 0 1px 3px rgba(16,24,40,0.3); }
+    .range-scale { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--faint); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .zone-legend { display: flex; gap: 12px; font-size: 0.72rem; color: var(--faint); }
+    .zone-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: 0; }
+    #l-lev-chips { margin-top: 10px; }
+
+    /* Results: hero metric, key stats, details list */
+    .loop-results { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--border); align-items: start; }
+    .loop-summary { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .hero {
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px;
+      background: linear-gradient(160deg, rgba(37,99,235,0.08), transparent 60%), var(--inset);
+    }
+    .hero-label { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+    .hero-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 4px 0 8px; }
+    .hero-value { font-size: 2.4rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .hero-sub { font-size: 0.78rem; color: var(--muted); line-height: 1.5; font-variant-numeric: tabular-nums; }
+    .hero-sub b { color: var(--text-2); font-weight: 600; }
+    .loop-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    :is(.loop-cards, .key-cards) .card-value { font-size: 1.35rem; }
+    .key-cards { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .kv { border: 1px solid var(--border); border-radius: var(--radius); padding: 4px 14px; font-size: 0.8rem; }
+    .kv div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+    .kv div:last-child { border-bottom: none; }
+    .kv dt { color: var(--muted); }
+    .kv dd { color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+    .loop-chart { min-width: 0; }
+    .loop-chart .chart-container { height: 470px; }
+
+    @media (max-width: 1000px) {
+      .lev-bar { grid-template-columns: 170px minmax(0, 1fr); }
+      .horizon-field { grid-column: 1 / -1; }
+    }
+    @media (max-width: 900px) {
+      .loop-config, .lev-bar, .loop-results { grid-template-columns: minmax(0, 1fr); }
+      .loop-config > div + div { border-left: none; padding-left: 0; margin-left: 0; border-top: 1px solid var(--border); padding-top: 16px; margin-top: 8px; }
+      .loop-chart .chart-container { height: 320px; }
+    }
+    @media (max-width: 640px) {
+      .field-row-3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .field-row-3 > :first-child { grid-column: 1 / -1; }
+      .hero-value { font-size: 2rem; }
+      :is(.loop-cards, .key-cards) .card-value { font-size: 1.15rem; }
+      .key-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .zone-legend { display: none; }
+    }
+
+    /* Tables */
+    #l-sens-table :is(th, td):nth-child(n+2), #l-rounds-table :is(th, td):nth-child(n+2) { text-align: right; }
+    #l-sens-table th.cur { color: var(--accent-text); }
+    td.hm-safe { background: rgba(52,199,89,0.10); }
+    td.hm-caution { background: rgba(245,183,10,0.12); }
+    td.hm-risk { background: rgba(249,115,22,0.11); }
+    td.hm-liq { background: rgba(201,42,30,0.08); }
+    tbody tr:hover td[class*="hm-"] { filter: brightness(0.97); }
+    #l-sens-table tbody td, #b-price-table tbody td { border-bottom-color: var(--surface); }
+    #l-sens-table td.you { outline: 2px solid var(--accent-text); outline-offset: -2px; font-weight: 700; border-radius: 4px; }
+    #l-sens-table tr.cur td:first-child, #l-rounds-table tr.cur td { background: var(--accent-soft); }
+    #l-sens-table tr.cur td:first-child, #l-rounds-table tr.cur td:first-child { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface); }
+    #l-sens-table tr.cur td:first-child, #l-rounds-table tr.cur td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+    #l-sens-table td.cur-col { font-weight: 600; }
+    #l-rounds-table tr.gap td { color: var(--faint); text-align: center; font-style: italic; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.75rem; color: var(--muted); margin: -4px 0 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
     /* ── Notes ── */
     .notes { font-size: 0.8rem; color: var(--faint); line-height: 1.55; }
@@ -275,16 +439,19 @@
       <span id="last-updated">Not yet loaded</span>
     </div>
     <nav class="tabs" role="tablist" aria-label="Simulators">
-      <button role="tab" id="tab-btn-rates" data-tab="rates" aria-controls="tab-rates" aria-selected="true">Rates simulator</button>
-      <button role="tab" id="tab-btn-borrow" data-tab="borrow" aria-controls="tab-borrow" aria-selected="false" tabindex="-1">Borrow simulator</button>
+      <button role="tab" id="tab-btn-rates" data-tab="rates" aria-controls="tab-rates" aria-selected="true">Rates<span class="tab-long"> simulator</span></button>
+      <button role="tab" id="tab-btn-borrow" data-tab="borrow" aria-controls="tab-borrow" aria-selected="false" tabindex="-1">Borrow<span class="tab-long"> simulator</span></button>
+      <button role="tab" id="tab-btn-loop" data-tab="loop" aria-controls="tab-loop" aria-selected="false" tabindex="-1">Loop<span class="tab-long"> calculator</span></button>
     </nav>
   </header>
 
-  <main id="tab-rates" role="tabpanel" aria-labelledby="tab-btn-rates">
+  <main>
+  <div id="tab-rates" role="tabpanel" aria-labelledby="tab-btn-rates">
   <section class="panel">
+    <label class="loader-label" for="target-input">Market or vault</label>
     <div class="loader-row">
       <input type="text" id="target-input" class="target-input" placeholder="Market ID (0x… 32 bytes) or vault address (0x… 20 bytes)" spellcheck="false">
-      <select id="chain-select" class="chain-select"></select>
+      <select id="chain-select" class="chain-select" aria-label="Chain"></select>
       <button class="primary" id="load-btn" onclick="loadTarget()">Load</button>
     </div>
     <div class="entity" id="entity"></div>
@@ -292,22 +459,29 @@
 
   <section class="panel" id="sim-panel" style="display:none">
     <div class="sim-grid">
-      <div id="scenario-inputs"></div>
-      <div>
-        <div class="cards" id="summary-cards"></div>
+      <div class="sim-inputs" id="scenario-inputs"></div>
+      <div class="results">
+        <div class="results-toolbar">
+          <div class="seg" id="metric-seg" role="group" aria-label="Metric"></div>
+          <div class="spacer"></div>
+          <span class="toolbar-label" id="horizon-label">Horizon</span>
+          <div class="seg" id="horizon-seg" role="group" aria-labelledby="horizon-label"></div>
+        </div>
+        <div class="results-toolbar">
+          <label class="check"><input type="checkbox" id="in-rewards" checked> Include rewards</label>
+          <div class="spacer"></div>
+          <label class="day-n">Borrow APY at day <input type="text" id="in-day-n" placeholder="N" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <div class="hero" id="hero" aria-live="polite"></div>
         <div id="sim-warnings"></div>
+        <div class="cards key-cards" id="summary-cards"></div>
+        <dl class="kv" id="details"></dl>
       </div>
     </div>
   </section>
 
   <section class="panel" id="chart-panel" style="display:none">
-    <div class="chart-controls">
-      <div class="seg" id="metric-seg"></div>
-      <div class="spacer"></div>
-      <label class="check"><input type="checkbox" id="in-rewards" checked> Include rewards</label>
-      <label class="day-n">Borrow APY at day <input type="text" id="in-day-n" placeholder="N" inputmode="decimal"></label>
-      <div class="seg" id="horizon-seg"></div>
-    </div>
+    <div class="chart-title"><h2 id="chart-heading"></h2></div>
     <div class="chart-container">
       <canvas id="projection-chart"></canvas>
     </div>
@@ -339,6 +513,8 @@
         <li>"Effective" APYs compound the simulated rate path over the period.</li>
         <li>V2 deposits must fit the caps on the liquidity adapter (adapter, collateral and market; relative caps use pre-deposit total assets).</li>
         <li>V2 total assets grow at most at the vault's max rate, so deposit APY is capped by it and any excess builds a buffer that pays out later.</li>
+        <li>Market and vault data come from Morpho's REST API; rates, utilization and APYs are computed from the on-chain state it returns.</li>
+        <li>Reward APRs come from live Merkl campaigns (campaigns limited to whitelisted addresses are left out), unless you type your own.</li>
         <li>Reward APRs are modelled as fixed yearly emissions at constant token prices, so they dilute as supply, borrow or vault assets grow.</li>
         <li>Net APY follows Morpho's convention: APY + supply reward APR, or APY − borrow reward APR.</li>
         <li>Vault rewards are vault-level programs only; market rewards earned by the vault's positions aren't assumed to reach depositors.</li>
@@ -346,13 +522,14 @@
     </details>
     <p class="disclaimer">Estimates only, not financial advice.</p>
   </section>
-  </main>
+  </div>
 
-  <main id="tab-borrow" role="tabpanel" aria-labelledby="tab-btn-borrow" hidden>
+  <div id="tab-borrow" role="tabpanel" aria-labelledby="tab-btn-borrow" hidden>
   <section class="panel">
+    <label class="loader-label" for="b-market-input">Market</label>
     <div class="loader-row">
       <input type="text" id="b-market-input" class="target-input" placeholder="Market ID (0x… 32 bytes)" spellcheck="false">
-      <select id="b-chain-select" class="chain-select"></select>
+      <select id="b-chain-select" class="chain-select" aria-label="Chain"></select>
       <button class="primary" id="b-load-btn" onclick="loadBorrowMarket()">Load</button>
     </div>
     <div class="quick-pick" id="b-quick-pick" hidden>
@@ -364,19 +541,24 @@
 
   <section class="panel" id="b-sim-panel" hidden>
     <div class="sim-grid">
-      <div id="b-inputs"></div>
-      <div>
-        <div class="cards" id="b-cards"></div>
+      <div class="sim-inputs" id="b-inputs"></div>
+      <div class="results">
+        <div class="results-toolbar">
+          <span class="toolbar-label" id="b-horizon-label">Horizon</span>
+          <div class="seg" id="b-horizon-seg" role="group" aria-labelledby="b-horizon-label"></div>
+        </div>
+        <div class="hero" id="b-hero" aria-live="polite"></div>
         <div id="b-warnings"></div>
+        <div class="cards key-cards" id="b-cards"></div>
+        <dl class="kv" id="b-details"></dl>
       </div>
     </div>
   </section>
 
   <section class="panel" id="b-chart-panel" hidden>
-    <div class="chart-controls">
-      <div class="seg" id="b-view-seg"></div>
-      <div class="spacer"></div>
-      <div class="seg" id="b-horizon-seg"></div>
+    <div class="chart-title">
+      <h2 id="b-chart-heading">Over time</h2>
+      <div class="seg" id="b-view-seg" role="group" aria-label="Chart"></div>
     </div>
     <div class="chart-container">
       <canvas id="borrow-chart"></canvas>
@@ -386,6 +568,7 @@
   <section class="panel" id="b-table-panel" hidden>
     <h2>Price scenarios</h2>
     <p class="panel-sub" id="b-table-sub"></p>
+    <div class="legend" id="b-table-legend"></div>
     <div class="table-wrap">
       <table id="b-price-table">
         <thead></thead>
@@ -398,6 +581,7 @@
     <details>
       <summary>How the borrow model works</summary>
       <ul>
+        <li>Market state, the market's oracle price and the loan token's USD price come from Morpho's REST API. Borrow rewards come from live Merkl campaigns and are shown, not deducted from the debt.</li>
         <li>A position is healthy while debt ≤ collateral × oracle price × LLTV. Health factor = collateral × oracle price × LLTV ÷ debt; below 1 it can be liquidated.</li>
         <li>Prices are the market oracle's: the collateral priced in the loan token. USD figures multiply by the loan token's USD price, held constant.</li>
         <li>Liquidation price = debt ÷ (collateral × LLTV). It rises over time as interest accrues, even if the collateral price doesn't move.</li>
@@ -405,18 +589,94 @@
         <li>"Change now" moves the oracle price instantly. "Trend" compounds every 30 days, so −5 means the price falls 5% every 30 days.</li>
         <li>Past the chart horizon, time to liquidation is extrapolated from the last simulated borrow rate and the price trend.</li>
         <li>Liquidation incentive factor (LIF) = min(1.15, 1 ÷ (1 − 0.3 × (1 − LLTV))). Liquidators seize collateral worth the repaid debt × LIF, so a full liquidation costs about (LIF − 1) × debt.</li>
-        <li>Borrows past the max at LLTV or past market liquidity revert on-chain. Opt-in pre-liquidation contracts and borrow rewards aren't modelled in the debt.</li>
+        <li>"Without you" figures (the dashed chart line, the bps change, "Borrow APY without you") are the market with your market-condition changes but without your borrow, so the difference is your borrow alone.</li>
+        <li>Borrows without collateral, past the max at LLTV, or past market liquidity revert on-chain, so rates are simulated without them (the health factor still shows what the position would be). Opt-in pre-liquidation contracts and borrow rewards aren't modelled in the debt.</li>
       </ul>
     </details>
     <p class="disclaimer">Estimates only, not financial advice.</p>
   </section>
+  </div>
+
+  <div id="tab-loop" role="tabpanel" aria-labelledby="tab-btn-loop" hidden>
+  <section class="panel">
+    <p class="panel-sub loop-intro">Your own parameters, with rates held fixed. Nothing here is fetched.</p>
+    <div class="loop-config" id="l-config"></div>
+  </section>
+
+  <section class="panel">
+    <div class="lev-bar" id="l-bar"></div>
+    <div id="l-warnings"></div>
+    <div class="loop-results">
+      <div class="loop-summary">
+        <div class="hero" id="l-hero" aria-live="polite"></div>
+        <div class="cards loop-cards" id="l-cards"></div>
+        <dl class="kv" id="l-details"></dl>
+      </div>
+      <div class="loop-chart">
+        <div class="chart-controls">
+          <div class="seg" id="l-view-seg" role="group" aria-label="Chart"></div>
+        </div>
+        <div class="chart-container">
+          <canvas id="loop-chart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Net APY by leverage and borrow APY</h2>
+    <p class="panel-sub" id="l-sens-sub"></p>
+    <div class="legend" id="l-sens-legend"></div>
+    <div class="table-wrap">
+      <table id="l-sens-table"><thead></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Looping round by round</h2>
+    <p class="panel-sub" id="l-rounds-sub"></p>
+    <div class="table-wrap">
+      <table id="l-rounds-table"><thead></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section class="notes">
+    <details>
+      <summary>How the loop calculator works</summary>
+      <ul>
+        <li>Everything here comes from your inputs, and rates are held fixed. Nothing is fetched.</li>
+        <li>Looping: deposit collateral, borrow the loan token, swap it for more collateral, deposit that, and repeat. A flash loan (as Morpho's bundler does) reaches the same end state in one transaction.</li>
+        <li>Amounts are values in your capital's unit. The collateral's price cancels out of every rate and risk figure, so it isn't an input; liquidation is shown as the fall in collateral price, measured against the loan token, that takes the health factor to 1.</li>
+        <li>Leverage = total collateral ÷ starting capital. Debt = (leverage − 1) × capital ÷ (1 − swap cost). Price fall to liquidation = 1 − debt ÷ (collateral × LLTV).</li>
+        <li>Net APY is your return on the starting capital if you open the loop, hold it for the selected horizon (30d to 2y) and then close it, annualized. Closing value = collateral value − debt ÷ (1 − swap cost) + incentives earned, so it includes the swap cost to enter and to exit. That's why short horizons and high swap costs can make it negative even when the borrow is cheap: the costs are paid once, and the extra yield needs time to earn them back.</li>
+        <li>Without swap costs, the loop beats holding whenever borrow APY − incentive APR is below the collateral yield, at any leverage. With swap costs, the break-even borrow APY also depends on the horizon; the card solves for it.</li>
+        <li>The target APR is converted to an APY with continuous compounding (APY = e<sup>APR</sup> − 1), as for a staking token whose exchange rate grows continuously. Borrow incentives are kept as a simple APR.</li>
+        <li>Health factor = collateral value × LLTV ÷ debt. Max leverage = 1 ÷ (1 − LLTV × (1 − swap cost)), where the health factor is 1. Leverage at health factor h = h ÷ (h − LLTV × (1 − swap cost)).</li>
+        <li>Collateral yield is assumed to show up in the collateral's value (for example an exchange-rate oracle for a liquid staking token), so it also lifts the health factor. If the oracle doesn't track it, the health factor falls faster than shown.</li>
+        <li>When the borrow APY is above the collateral yield, debt outgrows collateral and the position drifts toward liquidation even at a constant price. "Liquidated by interest alone" shows when. If that comes before the end of the holding period, the net APY is only what the position would earn if it lasted: it's shown in red with the day, and the table marks those cells "Liquidated".</li>
+        <li>Swap cost is paid on the amount swapped in, whether you loop manually or with a flash loan, and again when unwinding: repaying the debt means selling collateral worth debt ÷ (1 − swap cost). Both are counted. The health factor and liquidation figures are for the open position, so they don't include the exit cost.</li>
+        <li>The round-by-round table borrows up to the target LTV each round. The remaining gap shrinks by a factor of LTV × (1 − swap cost) per round.</li>
+      </ul>
+    </details>
+    <p class="disclaimer">Estimates only, not financial advice.</p>
+  </section>
+  </div>
   </main>
 
   <script>
 // ── Config ──────────────────────────────────────────────────────────
-const MORPHO_GRAPHQL = "https://api.morpho.org/graphql";
-const DEFAULT_TARGET = "0x31A5684983EeE865d943A696AAC155363bA024f9"; // Vault Bridge WETH
-const DEFAULT_CHAIN_ID = 1;
+const DEFAULT_TARGET = "0xbeef042bAD4472c3F7Eb9A73070703788b5362D7"; // Steakhouse Prime USDC (Vault V2, Katana)
+const DEFAULT_CHAIN_ID = 747474; // Katana
+
+// Chart colours come from the page's CSS theme, so charts match it.
+const C = (() => {
+  const v = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return {
+    text: v("--text"), text2: v("--text-2"), muted: v("--muted"), surface: v("--surface"),
+    grid: v("--border"), axis: v("--border-strong"), accent: v("--accent"),
+    green: v("--green-text"), orange: v("--orange"), danger: v("--danger"),
+  };
+})();
 
 const FALLBACK_CHAINS = [
   { id: 1, network: "Ethereum" }, { id: 8453, network: "Base" }, { id: 747474, network: "Katana" },
@@ -696,12 +956,13 @@ function parseNum(raw) {
   return Number(m[1]) * ({ k: 1e3, m: 1e6, b: 1e9 }[m[2]?.toLowerCase()] || 1);
 }
 
-function readNum(id) {
+// An input's number, or null when empty. Unparseable or out-of-range values are marked invalid and read as null.
+function readNum(id, { min = -Infinity, max = Infinity } = {}) {
   const el = document.getElementById(id);
   if (!el) return null;
   const v = parseNum(el.value);
   if (v === null) { el.classList.remove("invalid"); return null; }
-  const ok = Number.isFinite(v);
+  const ok = Number.isFinite(v) && v >= min && v <= max;
   el.classList.toggle("invalid", !ok);
   return ok ? v : null;
 }
@@ -742,8 +1003,8 @@ function applyScenario(state) {
     applyMarketChanges(state.markets[state.marketId], {
       supplyDelta: readNum("in-supply-delta") || 0,
       borrowDelta: readNum("in-borrow-delta") || 0,
-      util: readNum("in-util"),
-      rateAtTarget: readNum("in-rate-at-target"),
+      util: readNum("in-util", { min: 0, max: 100 }),
+      rateAtTarget: readNum("in-rate-at-target", { min: 0 }),
     }, sym, warnings);
   } else {
     // Vault flow first, so borrows see the liquidity a deposit adds (or a withdrawal removes).
@@ -863,177 +1124,259 @@ function simulate(base, { withScenario, compound, apply, days }) {
   }
 }
 
-// ── Data Fetching ───────────────────────────────────────────────────
+// ── Morpho API client ───────────────────────────────────────────────
+// Morpho allows 750 requests per minute per IP across api.morpho.org. Past that it answers 429 and blocks the IP
+// for 10 minutes (7 days for heavy abuse). This client stays well below that: at most 6 requests in flight and 240
+// per rolling minute, counted across every open tab of this page. After a 429 it makes no further calls until the
+// block has passed, rather than retrying into it. Data that never changes (market parameters, tokens) is cached
+// in localStorage, so reloading a vault mostly fetches live state.
 
-async function gql(query) {
-  const res = await fetch(MORPHO_GRAPHQL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query }),
-  });
-  let json;
-  try { json = await res.json(); } catch { throw new Error(`Morpho API returned HTTP ${res.status}.`); }
-  if (json.errors) {
-    const err = new Error(json.errors[0].message);
-    err.status = json.errors[0].status;
-    throw err;
-  }
-  if (!res.ok) throw new Error(`Morpho API returned HTTP ${res.status}.`);
-  return json.data;
+const MORPHO_API = "https://api.morpho.org";
+const API_LIMIT = { perMinute: 240, concurrent: 6 };
+const API_BLOCK_MS = 10 * 60_000; // Retry-After isn't readable cross-origin; Morpho documents 600 s
+const API_LOG_KEY = "morpho-api:log";
+const API_BLOCK_KEY = "morpho-api:blocked-until";
+const API_CACHE_PREFIX = "morpho-api:v1:";
+const MINUTE = 60_000, HOUR = 60 * MINUTE;
+
+class ApiError extends Error {
+  constructor(message, status) { super(message); this.status = status; }
 }
 
-const isNotFound = (e) => e?.status === "NOT_FOUND" || /no results/i.test(e?.message || "");
-const isHex = (s, bytes) => new RegExp(`^0x[0-9a-fA-F]{${bytes * 2}}$`).test(s || "");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const ASSET_FIELDS = `address symbol decimals price { usd }`;
-const MARKET_FIELDS = `
-  marketId lltv irmAddress
-  loanAsset { ${ASSET_FIELDS} }
-  collateralAsset { address symbol }
-  state {
-    borrowApy supplyApy netBorrowApy netSupplyApy utilization borrowAssets supplyAssets liquidityAssets rateAtTarget fee timestamp
-    rewards { asset { symbol } supplyApr borrowApr }
-  }`;
-const V1_FIELDS = `
-  address name symbol
-  asset { ${ASSET_FIELDS} }
-  state {
-    totalAssets totalAssetsUsd apy netApy netApyExcludingRewards fee
-    allRewards { asset { symbol } supplyApr }
-    allocation {
-      supplyAssets supplyCap supplyQueueIndex withdrawQueueIndex
-      market { ${MARKET_FIELDS} }
+function storeGet(k) {
+  try { return JSON.parse(localStorage.getItem(k)); } catch { return null; }
+}
+function storeSet(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; }
+}
+
+// This tab's own records, merged with other tabs' through localStorage (and used alone if storage is unavailable).
+let apiLocalLog = [];
+let apiLocalBlock = 0;
+let apiInFlight = 0;
+let apiSeq = 0; // makes log stamps unique, so requests sent in the same millisecond all count
+const apiWaiters = [];
+const apiPaceListeners = new Set(); // called while waiting for budget, so each loader can say why it's slow
+
+function apiBlockedFor() {
+  return Math.max(0, Math.max(apiLocalBlock, Number(storeGet(API_BLOCK_KEY)) || 0) - Date.now());
+}
+
+function apiBlockedError(ms) {
+  const min = Math.ceil(ms / MINUTE);
+  return new ApiError(`Morpho's API rate limit was reached, so this page is holding off for ${min} more minute${min === 1 ? "" : "s"}. Try again then.`, 429);
+}
+
+// Wait for a free slot (at most API_LIMIT.concurrent in flight) and room in the per-minute budget.
+async function apiAcquire() {
+  if (apiInFlight < API_LIMIT.concurrent) apiInFlight++;
+  else await new Promise((r) => apiWaiters.push(r)); // apiRelease hands its slot over
+  try {
+    for (;;) {
+      const blocked = apiBlockedFor();
+      if (blocked) throw apiBlockedError(blocked);
+      const now = Date.now();
+      const log = [...new Set([...(storeGet(API_LOG_KEY) || []), ...apiLocalLog])]
+        .filter((t) => t > now - MINUTE).sort((a, b) => a - b);
+      if (log.length < API_LIMIT.perMinute) {
+        log.push(now + (++apiSeq % 1000) / 1000);
+        apiLocalLog = log;
+        storeSet(API_LOG_KEY, log);
+        return;
+      }
+      apiPaceListeners.forEach((f) => f());
+      await sleep(log[0] + MINUTE - now + 50);
     }
-  }`;
+  } catch (e) {
+    apiRelease();
+    throw e;
+  }
+}
+
+function apiRelease() {
+  const next = apiWaiters.shift();
+  if (next) next(); else apiInFlight--;
+}
+
+// fetch() through the limiter. Network errors and 5xx are retried twice with backoff; a 429 never is.
+const API_TIMEOUT_MS = 30_000;
+
+async function apiFetch(url) {
+  for (let attempt = 0; ; attempt++) {
+    await apiAcquire();
+    let res = null;
+    try {
+      res = await fetch(url, { signal: AbortSignal.timeout(API_TIMEOUT_MS) });
+    } catch { /* network error or timeout: retried below, after the slot is released */ } finally {
+      apiRelease();
+    }
+    if (!res) {
+      if (attempt < 2) { await sleep(1000 * 3 ** attempt); continue; }
+      throw new ApiError("Couldn't reach the Morpho API. Check your connection and try again.", 0);
+    }
+    if (res.status === 429) {
+      apiLocalBlock = Date.now() + API_BLOCK_MS;
+      storeSet(API_BLOCK_KEY, apiLocalBlock);
+      throw apiBlockedError(API_BLOCK_MS);
+    }
+    if (res.status >= 500 && attempt < 2) { await sleep(1000 * 3 ** attempt); continue; }
+    return res;
+  }
+}
+
+const apiMemCache = new Map(); // path → { t, promise, pending, empty }
+
+function cacheSave(path, data) {
+  const entry = { t: Date.now(), data };
+  if (storeSet(API_CACHE_PREFIX + path, entry)) return;
+  // Storage full: drop this page's cached responses and try once more.
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(API_CACHE_PREFIX)) localStorage.removeItem(k);
+  } catch { /* unavailable */ }
+  storeSet(API_CACHE_PREFIX + path, entry);
+}
+
+// GET a REST path's `data`, or null on 404. `ttl` is how long a result stays fresh; `persist` keeps it in
+// localStorage across reloads. A 404 stays cached for at most 10 minutes (something may be created later).
+function restGet(path, { ttl = 20_000, persist = false } = {}) {
+  const now = Date.now();
+  const fresh = (t, empty) => now - t < (empty ? Math.min(ttl, 10 * MINUTE) : ttl);
+  const hit = apiMemCache.get(path);
+  if (hit && (hit.pending || fresh(hit.t, hit.empty))) return hit.promise; // an in-flight request is always shared
+  if (persist) {
+    const saved = storeGet(API_CACHE_PREFIX + path);
+    if (saved && fresh(saved.t, saved.data == null)) {
+      const promise = Promise.resolve(saved.data);
+      apiMemCache.set(path, { t: saved.t, promise, pending: false, empty: saved.data == null });
+      return promise;
+    }
+  }
+  const promise = (async () => {
+    const res = await apiFetch(MORPHO_API + path);
+    let json = null;
+    try { json = await res.json(); } catch { /* reported below */ }
+    if (res.status === 404) return null;
+    if (!res.ok || !json) throw new ApiError(json?.message || `Morpho API returned HTTP ${res.status}.`, res.status);
+    return json.data;
+  })();
+  const entry = { t: now, promise, pending: true, empty: false };
+  apiMemCache.set(path, entry);
+  promise.then((data) => {
+    Object.assign(entry, { t: Date.now(), pending: false, empty: data == null }); // age from the response, not the wait
+    if (persist) cacheSave(path, data);
+  }, () => {
+    if (apiMemCache.get(path) === entry) apiMemCache.delete(path); // failures aren't cached; leave a newer entry alone
+  });
+  return promise;
+}
+
+const isHex = (s, bytes) => new RegExp(`^0x[0-9a-fA-F]{${bytes * 2}}$`).test(s || "");
+const isZeroAddress = (a) => !a || /^0x0{40}$/i.test(a);
 
 async function fetchChains() {
   try {
-    const d = await gql(`{ chains { id network } }`);
-    return d.chains.length ? d.chains : FALLBACK_CHAINS;
-  } catch (e) {
+    const d = await restGet("/v0/chains", { ttl: 24 * HOUR, persist: true });
+    return d?.length ? d.map((c) => ({ id: c.chain_id, network: c.name })) : FALLBACK_CHAINS;
+  } catch {
     return FALLBACK_CHAINS;
   }
-}
-
-async function fetchMarket(id, chainId) {
-  const d = await gql(`{ marketById(marketId: "${id}", chainId: ${chainId}) { ${MARKET_FIELDS} } }`);
-  return d.marketById;
-}
-
-async function fetchMarkets(ids, chainId) {
-  ids = ids.filter((i) => isHex(i, 32));
-  if (!ids.length) return [];
-  const list = ids.map((i) => `"${i}"`).join(",");
-  const d = await gql(`{ markets(first: ${ids.length}, where: { uniqueKey_in: [${list}], chainId_in: [${chainId}] }) { items { ${MARKET_FIELDS} } } }`);
-  return d.markets.items;
-}
-
-async function fetchVaultV1(address, chainId) {
-  if (!isHex(address, 20)) throw new Error(`Invalid vault address: ${address}`);
-  const d = await gql(`{ vaultByAddress(address: "${address}", chainId: ${chainId}) { ${V1_FIELDS} } }`);
-  return d.vaultByAddress;
-}
-
-async function fetchVaultV2(address, chainId) {
-  const d = await gql(`{ vaultV2ByAddress(address: "${address}", chainId: ${chainId}) {
-    address name symbol
-    asset { ${ASSET_FIELDS} }
-    totalAssets idleAssets performanceFee managementFee apy netApy netApyExcludingRewards maxRate
-    rewards { asset { symbol } supplyApr }
-    liquidityAdapter { address }
-    caps(first: 100) {
-      pageInfo { countTotal }
-      items {
-        type absoluteCap relativeCap allocation
-        data {
-          ... on AdapterCapData { adapterAddress }
-          ... on CollateralCapData { collateralAddress }
-          ... on MarketV1CapData { adapterAddress market { marketId } }
-        }
-      }
-    }
-    liquidityData {
-      __typename
-      ... on MarketV1LiquidityData { market { marketId } }
-      ... on MetaMorphoLiquidityData { metaMorpho { address } }
-    }
-    adapters { items {
-      address type assets
-      ... on MetaMorphoAdapter { metaMorpho { address } }
-      ... on MorphoMarketV1Adapter { positions(first: 100) { items { state { supplyAssets } market { marketId } } pageInfo { countTotal } } }
-    } }
-  } }`);
-  return d.vaultV2ByAddress;
 }
 
 // ── Model Building ──────────────────────────────────────────────────
 
 const toUnits = (raw, decimals) => Number(raw || 0) / 10 ** decimals;
 
-function sumApr(rewards, key) {
-  return (rewards || []).reduce((s, r) => s + Number(r[key] || 0), 0);
-}
-
-function rewardLabel(rewards, key) {
-  return [...new Set((rewards || []).filter((r) => r[key] > 0).map((r) => r.asset?.symbol).filter(Boolean))].join(", ");
-}
-
-function rewardFields(rewards, supply, borrow) {
+// Market from the REST API: raw on-chain state. Utilization, liquidity and APYs are computed by the model from it.
+// Rewards start at 0 and come from the reward inputs (the API has no reward data).
+function buildMarketRest(p, s, loan, coll) {
+  const dec = loan.decimals;
+  const supply = toUnits(s.total_supply_assets, dec), borrow = toUnits(s.total_borrow_assets, dec);
+  const rat = Number(s.rate_at_target_per_second_wad || 0) / 1e18 * SECONDS_PER_YEAR;
+  const idle = isZeroAddress(p.collateral_token);
+  const collSym = idle ? "idle" : coll?.symbol || `${p.collateral_token.slice(0, 8)}…`;
   return {
-    supplyRwd0: sumApr(rewards, "supplyApr"), supplyRwdBase: supply, supplyRwdTokens: rewardLabel(rewards, "supplyApr"),
-    borrowRwd0: sumApr(rewards, "borrowApr"), borrowRwdBase: borrow, borrowRwdTokens: rewardLabel(rewards, "borrowApr"),
+    id: p.market_id.toLowerCase(),
+    label: idle ? `Idle ${loan.symbol}` : `${collSym} / ${loan.symbol}`,
+    collateral: collSym,
+    lltv: Number(p.lltv_wad || 0) / 1e18,
+    supply, borrow,
+    fee: Number(s.fee_wad || 0) / 1e18,
+    adaptive: rat > 0,
+    rateAtTarget: rat > 0 ? rat : null,
+    // Only AdaptiveCurveIrm's rate can be modelled from state; a market with no IRM pays nothing.
+    fixedRate: 0,
+    rateUnknown: !(rat > 0) && !isZeroAddress(p.irm_address) && borrow > 0,
+    borrowable: !idle,
+    collateralAddress: idle ? null : p.collateral_token.toLowerCase(),
+    loanToken: { address: loan.address, symbol: loan.symbol, decimals: dec },
+    oracle: p.oracle_address,
+    collToken: coll ? { address: coll.address, symbol: coll.symbol, decimals: coll.decimals } : null,
+    apiBorrowApy: null, apiSupplyApy: null, apiNetBorrowApy: null, apiNetSupplyApy: null,
+    // Rewards: 0 until Merkl's (or the user's) are applied; they dilute from today's supply/borrow.
+    supplyRwd0: 0, supplyRwdBase: supply, supplyRwdTokens: "",
+    borrowRwd0: 0, borrowRwdBase: borrow, borrowRwdTokens: "",
   };
 }
 
-function buildMarket(api) {
-  const dec = api.loanAsset.decimals;
-  const s = api.state || {};
-  const rat = s.rateAtTarget != null ? Number(s.rateAtTarget) / 1e18 * SECONDS_PER_YEAR : null;
-  const lltv = Number(api.lltv || 0) / 1e18;
-  return {
-    id: api.marketId,
-    label: api.collateralAsset ? `${api.collateralAsset.symbol} / ${api.loanAsset.symbol}` : `Idle ${api.loanAsset.symbol}`,
-    collateral: api.collateralAsset?.symbol || "idle",
-    lltv,
-    supply: toUnits(s.supplyAssets, dec),
-    borrow: toUnits(s.borrowAssets, dec),
-    fee: Number(s.fee || 0),
-    adaptive: rat != null && rat > 0,
-    rateAtTarget: rat,
-    fixedRate: Math.log1p(Number(s.borrowApy || 0)),
-    borrowable: !!api.collateralAsset,
-    collateralAddress: api.collateralAsset?.address?.toLowerCase() || null,
-    apiBorrowApy: s.borrowApy,
-    apiSupplyApy: s.supplyApy,
-    apiNetBorrowApy: s.netBorrowApy,
-    apiNetSupplyApy: s.netSupplyApy,
-    ...rewardFields(s.rewards, toUnits(s.supplyAssets, dec), toUnits(s.borrowAssets, dec)),
-  };
+const fetchToken = (chainId, address) => restGet(`/v0/tokens/${chainId}:${address}`, { ttl: Infinity, persist: true });
+
+// USD price, for display only: a failure just hides the $ figures.
+async function fetchTokenPrice(chainId, address) {
+  try {
+    return (await restGet(`/v0/tokens/${chainId}:${address}/price`, { ttl: 5 * MINUTE, persist: true }))?.price ?? null;
+  } catch {
+    return null;
+  }
 }
 
-function buildV1(api, markets) {
-  const dec = api.asset.decimals;
-  const positions = (api.state.allocation || []).map((a) => {
-    if (!markets[a.market.marketId]) markets[a.market.marketId] = buildMarket(a.market);
-    return {
-      type: "market",
-      marketId: a.market.marketId,
-      assets: toUnits(a.supplyAssets, dec),
-      cap: toUnits(a.supplyCap, dec),
-      supplyQueueIndex: a.supplyQueueIndex,
-      withdrawQueueIndex: a.withdrawQueueIndex,
-    };
+// A market's parameters and tokens never change, so after the first load only its state is fetched.
+async function fetchMarketRest(id, chainId) {
+  const sel = `${chainId}:${id}`;
+  const params = await restGet(`/v0/blue/markets/${sel}`, { ttl: Infinity, persist: true });
+  if (!params) return null;
+  const idle = isZeroAddress(params.collateral_token);
+  let collError = null; // a vault can still use a market whose collateral token failed to load; the Borrow tab can't
+  const [state, loan, coll] = await Promise.all([
+    restGet(`/v0/blue/markets/${sel}/state`),
+    fetchToken(chainId, params.loan_token),
+    idle ? null : fetchToken(chainId, params.collateral_token).catch((e) => {
+      if (e?.status === 429) throw e;
+      collError = e;
+      return null;
+    }),
+  ]);
+  if (!state) return null;
+  if (!loan) throw new ApiError(`The loan token of market ${id.slice(0, 10)}… wasn't found.`, 404);
+  const m = buildMarketRest(params, state, loan, coll);
+  m.collTokenError = collError;
+  return m;
+}
+
+// Load markets that aren't in `markets` yet. Failures become load warnings, except a rate-limit stop, which ends the load.
+async function fetchMarketsInto(ids, chainId, markets, reasons) {
+  const todo = [...new Set(ids.map((id) => id.toLowerCase()))].filter((id) => !markets[id]);
+  const results = await Promise.allSettled(todo.map((id) => fetchMarketRest(id, chainId)));
+  let notFound = 0;
+  const failed = [];
+  results.forEach((r, i) => {
+    if (r.status === "fulfilled") {
+      if (r.value) markets[todo[i]] = r.value; else notFound++;
+    } else {
+      if (r.reason?.status === 429) throw r.reason;
+      failed.push(r.reason?.message || "unknown error");
+    }
   });
-  const vault = {
-    version: 1, name: api.name, address: api.address,
-    perfFee: Number(api.state.fee || 0), mgmtFee: 0, idle: 0,
-    positions, liquidityPosition: null,
-    apiApy: api.state.apy, apiNetApy: api.state.netApy, apiNetApyExRewards: api.state.netApyExcludingRewards,
-    rwd0: sumApr(api.state.allRewards, "supplyApr"), rwdTokens: rewardLabel(api.state.allRewards, "supplyApr"),
-  };
-  vault.rwdBase = vaultTotal(vault);
-  vault.loadWarnings = coverageWarnings(vault, toUnits(api.state.totalAssets, dec), [], api.asset.symbol);
-  return vault;
+  if (notFound) reasons.push(`${notFound} market${notFound === 1 ? "" : "s"} not found`);
+  if (failed.length) reasons.push(`${failed.length} market${failed.length === 1 ? "" : "s"} failed to load: ${failed[0]}`);
+}
+
+function rateWarnings(markets) {
+  const odd = Object.values(markets).filter((m) => m.rateUnknown);
+  if (!odd.length) return [];
+  return [`${odd.map((m) => m.label).join(", ")} ${odd.length === 1 ? "uses an interest rate model" : "use interest rate models"} ` +
+    `other than AdaptiveCurveIrm. The API doesn't give ${odd.length === 1 ? "its" : "their"} borrow rate, so it's modelled as 0%.`];
 }
 
 // Warn when the modelled positions don't add up to the vault's reported total.
@@ -1044,91 +1387,212 @@ function coverageWarnings(vault, apiTotal, reasons, sym) {
     (reasons.length ? ` (${reasons.join("; ")})` : "") + ". APYs are computed over the rest."];
 }
 
-async function buildV2(api, chainId, markets) {
-  const dec = api.asset.decimals;
-  const sym = api.asset.symbol;
-  const positions = [];
-  const marketIds = new Set();
-  const subVaults = [];
-  const reasons = [];
+const vaultName = (info) => info.name || info.symbol || `${info.address.slice(0, 8)}…${info.address.slice(-4)}`;
 
-  for (const ad of api.adapters.items) {
-    if (ad.positions) {
-      const { items, pageInfo } = ad.positions;
-      if (pageInfo?.countTotal > items.length) reasons.push(`${pageInfo.countTotal - items.length} market positions past the first ${items.length}`);
-      for (const p of items) {
-        const assets = toUnits(p.state?.supplyAssets, dec);
-        if (assets <= 0) continue;
-        positions.push({ type: "market", marketId: p.market.marketId, assets });
-        marketIds.add(p.market.marketId);
+// MetaMorpho (V1) vault. Returns null if the address isn't one.
+async function fetchVaultV1Rest(address, chainId, markets) {
+  const base = `/v0/vaults-v1/${chainId}:${address}`;
+  const info = await restGet(base, { ttl: 10 * MINUTE, persist: true });
+  if (!info) return null;
+  const [state, alloc] = await Promise.all([restGet(`${base}/state`), restGet(`${base}/allocations`)]);
+  if (!state || !alloc) throw new ApiError(`${vaultName(info)}'s state wasn't found.`, 404);
+  const dec = info.asset.decimals;
+  const reasons = [];
+  await fetchMarketsInto(alloc.allocations.map((a) => a.market_id), chainId, markets, reasons);
+  const positions = alloc.allocations
+    .filter((a) => markets[a.market_id.toLowerCase()])
+    .map((a) => ({
+      type: "market",
+      marketId: a.market_id.toLowerCase(),
+      assets: toUnits(a.supply_assets, dec),
+      cap: toUnits(a.supply_cap, dec),
+      supplyQueueIndex: a.supply_queue_index,
+      withdrawQueueIndex: a.withdraw_queue_index,
+    }));
+  const vault = {
+    version: 1, name: vaultName(info), address: info.address, asset: info.asset,
+    perfFee: Number(info.fee_wad || 0) / 1e18, mgmtFee: 0, idle: 0,
+    positions, liquidityPosition: null,
+    apiApy: null, apiNetApy: null, apiNetApyExRewards: null,
+    rwd0: 0, rwdTokens: "",
+  };
+  vault.rwdBase = vaultTotal(vault);
+  vault.loadWarnings = coverageWarnings(vault, toUnits(state.total_assets, dec), reasons, info.asset.symbol);
+  return vault;
+}
+
+// Vault V2. Returns null if the address isn't one. Market adapters' positions come from their market caps;
+// MetaMorpho adapters become nested V1 vaults; other adapter kinds aren't modelled (reported as a warning).
+async function fetchVaultV2Rest(address, chainId, markets) {
+  const sel = `${chainId}:${address}`;
+  const info = await restGet(`/v0/vaults-v2/${sel}`, { ttl: 10 * MINUTE, persist: true });
+  if (!info) return null;
+  const [state, alloc] = await Promise.all([restGet(`/v1/vaults-v2/${sel}/state`), restGet(`/v0/vaults-v2/${sel}/allocations`)]);
+  if (!state || !alloc) throw new ApiError(`${vaultName(info)}'s state wasn't found.`, 404);
+  const dec = info.asset.decimals;
+  const lower = (a) => a?.toLowerCase() || null;
+  const liqAdapter = lower(info.liquidity_adapter);
+  const liqData = lower(info.liquidity_data); // for a market adapter, the id of its liquidity market
+  const reasons = [], positions = [], subVaults = [], caps = [];
+  let liqMarket = null;
+
+  const cap = (c, extra) => ({
+    absolute: toUnits(c.absolute_cap, dec),
+    relative: Number(c.relative_cap_wad || 0) / 1e18,
+    allocation: toUnits(c.allocated_assets, dec),
+    adapter: null, collateral: null, marketId: null,
+    ...extra,
+  });
+  for (const a of alloc.allocations) {
+    const adapter = lower(a.adapter_address);
+    const kind = a.target?.type;
+    let real = 0;
+    for (const c of a.caps) {
+      if (c.cap_type === "adapter") {
+        caps.push(cap(c, { type: "Adapter", adapter }));
+        real = toUnits(c.real_assets, dec);
+      } else if (c.cap_type === "market_v1") {
+        const marketId = lower(c.market_id);
+        caps.push(cap(c, { type: "MarketV1", adapter, marketId }));
+        const assets = toUnits(c.expected_supply_assets, dec);
+        if (assets > 0) positions.push({ type: "market", marketId, assets });
+        if (adapter === liqAdapter && marketId === liqData) liqMarket = marketId;
       }
-    } else if (ad.metaMorpho) {
-      subVaults.push({ address: ad.metaMorpho.address, assets: toUnits(ad.assets, dec) });
-    } else if (toUnits(ad.assets, dec) > 0) {
-      reasons.push(`unsupported ${ad.type} adapter`);
+    }
+    if (kind === "vault_v1" && (real > 0 || adapter === liqAdapter)) {
+      subVaults.push({ address: a.target.vault_address, assets: real, liquidity: adapter === liqAdapter });
+    } else if (kind !== "blue_market" && kind !== "vault_v1" && real > 0) {
+      reasons.push(`unsupported ${a.adapter_kind} adapter`);
     }
   }
-
-  const ld = api.liquidityData;
-  if (ld?.market && !positions.some((p) => p.marketId === ld.market.marketId)) {
-    positions.push({ type: "market", marketId: ld.market.marketId, assets: 0 });
-    marketIds.add(ld.market.marketId);
+  for (const c of alloc.unscoped_caps || []) {
+    if (c.cap_type === "collateral") caps.push(cap(c, { type: "Collateral", collateral: lower(c.collateral_address) }));
   }
+  if (liqMarket && !positions.some((p) => p.marketId === liqMarket)) positions.push({ type: "market", marketId: liqMarket, assets: 0 });
 
-  const missing = [...marketIds].filter((id) => !markets[id]);
-  try {
-    for (const m of await fetchMarkets(missing, chainId)) markets[m.marketId] = buildMarket(m);
-  } catch (e) {
-    reasons.push(`market data failed to load: ${e.message}`);
-  }
+  await fetchMarketsInto(positions.map((p) => p.marketId), chainId, markets, reasons);
   const known = positions.filter((p) => markets[p.marketId]);
-  if (known.length < positions.length) reasons.push(`${positions.length - known.length} markets not found`);
 
   const subWarnings = [];
-  for (const sv of subVaults) {
-    try {
-      const subApi = await fetchVaultV1(sv.address, chainId);
-      if (!subApi) throw new Error("not found");
-      const sub = buildV1(subApi, markets);
-      subWarnings.push(...sub.loadWarnings);
-      known.push({ type: "vault", vault: sub, assets: sv.assets });
-    } catch (e) {
-      reasons.push(`vault ${sv.address} failed to load: ${e.message}`);
+  const subs = await Promise.allSettled(subVaults.map((sv) => fetchVaultV1Rest(sv.address, chainId, markets)));
+  subs.forEach((r, i) => {
+    const sv = subVaults[i];
+    if (r.status === "fulfilled" && r.value) {
+      subWarnings.push(...r.value.loadWarnings);
+      known.push({ type: "vault", vault: r.value, assets: sv.assets });
+    } else {
+      if (r.reason?.status === 429) throw r.reason;
+      reasons.push(`vault ${sv.address} failed to load${r.reason ? `: ${r.reason.message}` : ""}`);
     }
-  }
+  });
 
   let liquidityPosition = null;
-  if (ld?.market) liquidityPosition = known.find((p) => p.marketId === ld.market.marketId) || null;
-  if (ld?.metaMorpho) liquidityPosition = known.find((p) => p.type === "vault" &&
-    p.vault.address.toLowerCase() === ld.metaMorpho.address.toLowerCase()) || null;
+  if (liqMarket) liquidityPosition = known.find((p) => p.type === "market" && p.marketId === liqMarket) || null;
+  const liqSub = subVaults.find((s) => s.liquidity);
+  if (liqSub) liquidityPosition = known.find((p) => p.type === "vault" && lower(p.vault.address) === lower(liqSub.address)) || null;
 
   const vault = {
-    version: 2, name: api.name, address: api.address,
-    perfFee: Number(api.performanceFee || 0), mgmtFee: Number(api.managementFee || 0),
-    idle: toUnits(api.idleAssets, dec),
+    version: 2, name: vaultName(info), address: info.address, asset: info.asset,
+    perfFee: Number(info.performance_fee_wad || 0) / 1e18,
+    mgmtFee: Number(info.management_fee_wad || 0) / 1e18 * SECONDS_PER_YEAR, // stored per second
+    idle: toUnits(state.idle_assets, dec),
     positions: known, liquidityPosition,
-    apiApy: api.apy, apiNetApy: api.netApy, apiNetApyExRewards: api.netApyExcludingRewards,
-    rwd0: sumApr(api.rewards, "supplyApr"), rwdTokens: rewardLabel(api.rewards, "supplyApr"),
-    maxRate: Number(api.maxRate || 0) / 1e18 * SECONDS_PER_YEAR,
-    liquidityAdapter: api.liquidityAdapter?.address || null,
-    caps: api.caps.items.map((c) => ({
-      type: c.type,
-      absolute: toUnits(c.absoluteCap, dec),
-      relative: Number(c.relativeCap) / 1e18,
-      allocation: toUnits(c.allocation, dec),
-      adapter: c.data?.adapterAddress?.toLowerCase() || null,
-      collateral: c.data?.collateralAddress?.toLowerCase() || null,
-      marketId: c.data?.market?.marketId || null,
-    })),
+    apiApy: null, apiNetApy: null, apiNetApyExRewards: null,
+    rwd0: 0, rwdTokens: "",
+    maxRate: Number(info.max_rate_per_second_wad || 0) / 1e18 * SECONDS_PER_YEAR,
+    liquidityAdapter: info.liquidity_adapter || null,
+    caps,
   };
-  if (api.caps.pageInfo?.countTotal > api.caps.items.length) reasons.push(`only the first ${api.caps.items.length} of ${api.caps.pageInfo.countTotal} caps loaded`);
   vault.rwdBase = vaultTotal(vault);
   // Accounted totalAssets: the API's figure if positions fully cover it (any excess is a max-rate buffer),
   // otherwise what's modelled, so missing positions don't read as a buffer.
-  const apiTotal = toUnits(api.totalAssets, dec);
+  const apiTotal = toUnits(state.total_assets, dec);
   vault.accounted = apiTotal > 0 && apiTotal <= vault.rwdBase ? apiTotal : vault.rwdBase;
-  vault.loadWarnings = [...coverageWarnings(vault, apiTotal, reasons, sym), ...subWarnings];
+  vault.loadWarnings = [...coverageWarnings(vault, apiTotal, reasons, info.asset.symbol), ...subWarnings];
   return vault;
+}
+
+// ── Merkl rewards ───────────────────────────────────────────────────
+// Most Morpho incentives run on Merkl. One request per chain lists every live Morpho opportunity, matched to vaults
+// (identifier = vault address) and markets (the market id in depositUrl). Merkl gives APRs in percent. Campaigns
+// limited to whitelisted addresses are left out, since most depositors can't earn them. Results are cached for
+// 4 minutes, as Merkl's own Cache-Control says; Merkl allows 4,200 requests a minute, so one per load is far below it.
+
+const MERKL_API = "https://api.merkl.xyz/v4/opportunities";
+const MERKL_TTL = 4 * MINUTE;
+const MERKL_DEADLINE_MS = 12_000; // for all pages together; past it the load goes on without rewards
+const merklMem = new Map();
+const merklInFlight = new Map();
+
+function fetchMerklRewards(chainId) {
+  const key = `merkl:v1:${chainId}`;
+  const hit = merklMem.get(key) || storeGet(key);
+  if (hit && Date.now() - hit.t < MERKL_TTL) return Promise.resolve(hit.rewards);
+  if (!merklInFlight.has(key)) {
+    const p = fetchMerklPages(chainId, key).finally(() => merklInFlight.delete(key));
+    merklInFlight.set(key, p);
+  }
+  return merklInFlight.get(key);
+}
+
+async function fetchMerklPages(chainId, key) {
+  const rewards = { vaults: {}, supply: {}, borrow: {} };
+  const items = 100;
+  const signal = AbortSignal.timeout(MERKL_DEADLINE_MS);
+  for (let page = 0; page < 10; page++) {
+    const res = await fetch(`${MERKL_API}?chainId=${chainId}&mainProtocolId=morpho&status=LIVE&items=${items}&page=${page}`, { signal }).catch((e) => {
+      if (e?.name === "TimeoutError") throw new Error("Merkl didn't respond in time");
+      // Merkl's CORS policy rejects plain-http localhost pages (https, public hosts and file:// are allowed).
+      const local = location.protocol === "http:" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+      throw local ? new Error("Merkl blocks pages served from http://localhost; open the file directly or serve it over https") : e;
+    });
+    if (!res.ok) throw new Error(`Merkl returned HTTP ${res.status}`);
+    const list = await res.json().catch((e) => { throw e?.name === "TimeoutError" ? new Error("Merkl didn't respond in time") : e; });
+    for (const o of list) addMerklOpportunity(rewards, o);
+    if (list.length < items) break;
+  }
+  const entry = { t: Date.now(), rewards };
+  merklMem.set(key, entry);
+  storeSet(key, entry);
+  return rewards;
+}
+
+function addMerklOpportunity(rewards, o) {
+  const apr = Number(o.apr) / 100;
+  if (!(apr > 0) || /WHITELIST/i.test(o.identifier || "")) return;
+  const tokens = (o.rewardsRecord?.breakdowns || []).map((b) => b.token?.displaySymbol || b.token?.symbol).filter(Boolean);
+  const add = (bucket, id) => {
+    const e = (bucket[id.toLowerCase()] ||= { apr: 0, tokens: [] });
+    e.apr += apr;
+    e.tokens = [...new Set([...e.tokens, ...tokens])];
+  };
+  const marketId = /\/market\/(0x[0-9a-fA-F]{64})/.exec(o.depositUrl || "")?.[1];
+  if (o.type === "MORPHOSUPPLY" && marketId) add(rewards.supply, marketId);
+  else if (o.type === "MORPHOBORROW" && marketId) add(rewards.borrow, marketId);
+  else if ((o.type === "MORPHOVAULT" || o.type === "ERC20LOGPROCESSOR") && o.action === "LEND" && isHex(o.identifier, 20)) add(rewards.vaults, o.identifier);
+}
+
+// Put Merkl's APRs on the model as the reward baseline (the reward inputs can override them).
+function attachMerkl(next, merkl) {
+  next.merklError = merkl.error ? merkl.error.message || "unknown error" : null;
+  const r = merkl.rewards || { vaults: {}, supply: {}, borrow: {} };
+  for (const m of Object.values(next.markets)) {
+    const s = r.supply[m.id], b = r.borrow[m.id];
+    m.merklSupply = s?.apr || 0;
+    m.merklBorrow = b?.apr || 0;
+    m.merklSupplyTokens = s?.tokens.join(", ") || "";
+    m.merklBorrowTokens = b?.tokens.join(", ") || "";
+    m.supplyRwd0 = m.merklSupply; m.supplyRwdTokens = m.merklSupplyTokens;
+    m.borrowRwd0 = m.merklBorrow; m.borrowRwdTokens = m.merklBorrowTokens;
+  }
+  if (next.vault) {
+    const v = r.vaults[next.vault.address.toLowerCase()];
+    next.vault.merklApr = v?.apr || 0;
+    next.vault.merklTokens = v?.tokens.join(", ") || "";
+    next.vault.rwd0 = next.vault.merklApr;
+    next.vault.rwdTokens = next.vault.merklTokens;
+  }
+  if (next.merklError) next.loadWarnings.push(`Rewards couldn't be loaded from Merkl (${next.merklError}), so they're counted as 0. You can type them in.`);
 }
 
 // ── Loading ─────────────────────────────────────────────────────────
@@ -1152,39 +1616,52 @@ async function loadTarget() {
   btn.textContent = "Loading…";
   entity.textContent = "Loading…";
 
+  const onPace = () => {
+    if (seq === loadSeq) entity.textContent = "Loading… pacing requests to stay under Morpho's API rate limit.";
+  };
+  apiPaceListeners.add(onPace);
+  // Reloading the same market or vault (to refresh it) keeps the scenario typed in.
+  const keepInputs = model && model.chainId === chainId &&
+    (isMarket ? model.kind === "market" && model.marketId === target.toLowerCase()
+      : model.kind === "vault" && model.vault.address.toLowerCase() === target.toLowerCase()) ? snapshotScenario() : null;
+  // Rewards come from Merkl, fetched alongside the Morpho data. A failure only means no rewards.
+  const merklP = fetchMerklRewards(chainId).then((rewards) => ({ rewards }), (error) => ({ error }));
   try {
     const markets = {};
     let next;
     if (isMarket) {
-      const api = await fetchMarket(target, chainId).catch((e) => {
-        throw isNotFound(e) ? new Error("No Morpho market with that ID on this chain.") : e;
-      });
-      const m = buildMarket(api);
+      const m = await fetchMarketRest(target.toLowerCase(), chainId);
+      if (!m) throw new Error("No Morpho market with that ID on this chain.");
       markets[m.id] = m;
       next = {
         kind: "market", chainId, marketId: m.id, markets,
-        symbol: api.loanAsset.symbol, decimals: api.loanAsset.decimals, priceUsd: api.loanAsset.price?.usd ?? null,
+        symbol: m.loanToken.symbol, decimals: m.loanToken.decimals,
+        priceUsd: await fetchTokenPrice(chainId, m.loanToken.address),
+        loadWarnings: rateWarnings(markets),
       };
     } else {
-      const settled = await Promise.allSettled([fetchVaultV1(target, chainId), fetchVaultV2(target, chainId)]);
-      const [v1, v2] = settled.map((r) => (r.status === "fulfilled" ? r.value : null));
-      if (!v1 && !v2) {
-        const failure = settled.find((r) => r.status === "rejected" && !isNotFound(r.reason));
+      // An address is either a V1 or a V2 vault; both lookups are cached, so the miss isn't re-requested.
+      const address = target.toLowerCase(); // one cache entry per vault, however the address is typed
+      const settled = await Promise.allSettled([fetchVaultV1Rest(address, chainId, markets), fetchVaultV2Rest(address, chainId, markets)]);
+      const vault = settled.map((r) => (r.status === "fulfilled" ? r.value : null)).find(Boolean);
+      if (!vault) {
+        const failure = settled.find((r) => r.status === "rejected");
         throw failure ? failure.reason : new Error("No Morpho vault at that address on this chain.");
       }
-      const api = v1 || v2;
-      const vault = v1 ? buildV1(v1, markets) : await buildV2(v2, chainId, markets);
       next = {
         kind: "vault", chainId, vault, markets,
-        symbol: api.asset.symbol, decimals: api.asset.decimals, priceUsd: api.asset.price?.usd ?? null,
+        symbol: vault.asset.symbol, decimals: vault.asset.decimals,
+        priceUsd: await fetchTokenPrice(chainId, vault.asset.address),
+        loadWarnings: [...vault.loadWarnings, ...rateWarnings(markets)],
       };
     }
+    attachMerkl(next, await merklP);
     if (seq !== loadSeq) return; // a newer load superseded this one
     model = next;
     metric = model.kind === "market" ? "borrow" : "deposit";
     syncUrl(target, chainId);
     renderEntity();
-    renderScenarioInputs();
+    renderScenarioInputs(keepInputs);
     renderControls();
     document.getElementById("sim-panel").style.display = "block";
     document.getElementById("chart-panel").style.display = "block";
@@ -1194,8 +1671,11 @@ async function loadTarget() {
   } catch (e) {
     if (seq !== loadSeq) return;
     console.error(e);
-    entity.innerHTML = `<span class="error">${escapeHtml(e.message)}</span>`;
+    const prev = model ? (model.kind === "market" ? model.markets[model.marketId].label : model.vault.name) : null;
+    entity.innerHTML = `<span class="error">${escapeHtml(e.message)}</span>` +
+      (prev ? `<span class="muted"> Still showing ${escapeHtml(prev)}.</span>` : "");
   } finally {
+    apiPaceListeners.delete(onPace);
     if (seq === loadSeq) {
       btn.disabled = false;
       btn.textContent = "Load";
@@ -1264,6 +1744,7 @@ function fmtUsd(v) {
 
 // Signed basis points: "+12 bps", "−0.4 bps", "0 bps".
 function fmtBps(delta) {
+  if (!Number.isFinite(delta)) return "—";
   const bps = delta * 1e4;
   const s = fmtNum(bps, fixed(Math.abs(bps) < 9.95 ? 1 : 0));
   return (bps > 0 && /[1-9]/.test(s) ? "+" : "") + s.replace(/^(\u2212?)0\.0$/, "0") + " bps";
@@ -1272,6 +1753,100 @@ function fmtBps(delta) {
 function deltaClass(a, b) {
   if (a == null || b == null || Math.abs(a - b) < 1e-9) return "";
   return b > a ? "up" : "down";
+}
+
+// ── Shared UI pieces (all tabs) ──
+
+// Text input with its unit shown inside it ("%", "× ", a token symbol). Units too long to fit go in the label instead.
+const unitFits = (unit) => unit && unit.length <= 8;
+function unitInput(id, { value = "", placeholder = "0", unit = "", cls = "", attrs = "" } = {}) {
+  const u = unitFits(unit) ? unit : "";
+  return `<div class="input-group">
+      <input type="text" id="${id}" class="${cls}" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="${escapeHtml(placeholder)}"
+        value="${escapeHtml(value)}"${u ? ` style="padding-right:${16 + u.length * 7}px"` : ""}${attrs}>
+      ${u ? `<span class="unit" aria-hidden="true">${escapeHtml(u)}</span>` : ""}
+    </div>`;
+}
+
+function fieldHtml(id, label, hint = "", { after = "", ...opts } = {}) {
+  const unit = opts.unit ? (unitFits(opts.unit) ? `<span class="sr-only"> (${escapeHtml(opts.unit)})</span>` : ` (${escapeHtml(opts.unit)})`) : "";
+  return `<div class="field">
+      <label for="${id}">${label}${unit}</label>
+      ${unitInput(id, opts)}
+      ${after}<div class="hint" id="${id}-hint">${hint}</div>
+    </div>`;
+}
+
+// Segmented control: one active button, announced as pressed.
+function segButtons(elId, items, active, onPick) {
+  const el = document.getElementById(elId);
+  el.innerHTML = items.map(([k, l]) => {
+    const on = String(k) === String(active);
+    return `<button type="button" data-k="${escapeHtml(k)}" class="${on ? "active" : ""}" aria-pressed="${on}">${escapeHtml(l)}</button>`;
+  }).join("");
+  el.querySelectorAll("button").forEach((b) => b.onclick = () => {
+    el.querySelectorAll("button").forEach((x) => {
+      x.classList.toggle("active", x === b);
+      x.setAttribute("aria-pressed", String(x === b));
+    });
+    onPick(b.dataset.k);
+  });
+}
+
+// Mark the chips whose value matches the input.
+function syncChips(selector, isOn) {
+  document.querySelectorAll(selector).forEach((c) => {
+    const on = isOn(c);
+    c.classList.toggle("active", on);
+    c.setAttribute("aria-pressed", String(on));
+  });
+}
+
+// The one number that answers the tab's question, with pills for how it moves and a line of context.
+// `sub` is HTML: escape what goes into it.
+function renderHero(elId, { label, value, cls = "", pills = [], sub = "" }) {
+  document.getElementById(elId).innerHTML = `
+    <div class="hero-label">${escapeHtml(label)}</div>
+    <div class="hero-row">
+      <span class="hero-value ${cls}">${escapeHtml(value)}</span>
+      ${pills.filter(Boolean).map((p) => `<span class="pill ${p.cls || "flat"}">${escapeHtml(p.text)}</span>`).join("")}
+    </div>
+    ${sub ? `<div class="hero-sub">${sub}</div>` : ""}`;
+}
+
+// Everything else, as label / value rows. Rows are [label, value, class?]; falsy rows are skipped.
+function renderKv(elId, rows) {
+  const el = document.getElementById(elId);
+  const html = rows.filter(Boolean).map(([k, v, cls = ""]) =>
+    `<div><dt>${escapeHtml(k)}</dt><dd class="${cls}">${escapeHtml(v)}</dd></div>`).join("");
+  el.innerHTML = html;
+  el.hidden = !html;
+}
+
+const ZONE_LEGEND = `<div class="zone-legend" aria-hidden="true">
+    <span><i style="background:var(--zone-safe)"></i>Safe</span>
+    <span><i style="background:var(--zone-caution)"></i>Caution</span>
+    <span><i style="background:var(--zone-risk)"></i>At risk</span>
+  </div>`;
+
+// Slider track coloured by health-factor band. `at(hf)` gives the slider position (0–100) where that HF is reached.
+function setRiskTrack(range, at, reversed = false) {
+  const pct = (h) => `${Math.min(100, Math.max(0, at(h))).toFixed(2)}%`;
+  const [a, b] = [pct(1.25), pct(1.05)];
+  range.style.setProperty("--track", reversed
+    ? `linear-gradient(to right, var(--zone-risk) 0 ${b}, var(--zone-caution) ${b} ${a}, var(--zone-safe) ${a} 100%)`
+    : `linear-gradient(to right, var(--zone-safe) 0 ${a}, var(--zone-caution) ${a} ${b}, var(--zone-risk) ${b} 100%)`);
+}
+
+const legendHtml = (items) => items.map(([color, label]) => `<span><i style="background:${color}"></i>${escapeHtml(label)}</span>`).join("");
+
+// Show how many of a folded group's inputs are set, in its summary. (Renderers open the group when any is set.)
+function syncAdvanced(root) {
+  root.querySelectorAll("details.advanced").forEach((d) => {
+    const n = [...d.querySelectorAll("input[type=text]")].filter((i) => i.value.trim() !== "").length;
+    const count = d.querySelector("summary .count");
+    if (count) count.textContent = n ? `${n} set` : "";
+  });
 }
 
 function renderEntity() {
@@ -1292,56 +1867,68 @@ function renderEntity() {
   document.getElementById("entity").innerHTML = html;
 }
 
-function renderScenarioInputs() {
+// The scenario typed in, so a refresh of the same market or vault can put it back.
+function snapshotScenario() {
+  const values = {};
+  document.querySelectorAll("#scenario-inputs input[type=text]").forEach((i) => values[i.id] = i.value);
+  return { values, compound: document.getElementById("in-compound")?.checked ?? true };
+}
+
+function renderScenarioInputs(keep = null) {
   const sym = model.symbol;
   const el = document.getElementById("scenario-inputs");
+  const rewardsNote = `<div class="inline-note">Live Merkl campaigns. Rewards thin out as the pool grows.</div>`;
   if (model.kind === "market") {
     const m = model.markets[model.marketId];
     el.innerHTML = `
+      <div class="group-title">Your action</div>
       <div class="field-row">
-        <div class="field">
-          <label>Supply Δ (${escapeHtml(sym)})</label>
-          <input type="text" id="in-supply-delta" placeholder="0">
-          <div class="hint">+ lend, − withdraw</div>
-        </div>
-        <div class="field">
-          <label>Borrow Δ (${escapeHtml(sym)})</label>
-          <input type="text" id="in-borrow-delta" placeholder="0">
-          <div class="hint">+ borrow, − repay</div>
-        </div>
+        ${fieldHtml("in-supply-delta", "Supply Δ", "+ lend, − withdraw", { unit: sym })}
+        ${fieldHtml("in-borrow-delta", "Borrow Δ", "+ borrow, − repay", { unit: sym })}
       </div>
-      <div class="field">
-        <label>Utilization override (%)</label>
-        <input type="text" id="in-util" placeholder="${(utilizationOf(m) * 100).toFixed(2)}">
-        <div class="hint">Sets borrow = util × supply after the deltas</div>
+      <div class="group-title">Rewards</div>
+      <div class="field-row">
+        ${fieldHtml("in-supply-rwd", "Supply", rewardHint(m.merklSupply, m.merklSupplyTokens), { unit: "% APR", placeholder: rewardPlaceholder(m.merklSupply) })}
+        ${fieldHtml("in-borrow-rwd", "Borrow", rewardHint(m.merklBorrow, m.merklBorrowTokens), { unit: "% APR", placeholder: rewardPlaceholder(m.merklBorrow) })}
       </div>
-      <div class="field">
-        <label>Rate at target override (APY %)</label>
-        <input type="text" id="in-rate-at-target" placeholder="${m.adaptive ? (aprToApy(m.rateAtTarget) * 100).toFixed(3) : "n/a"}" ${m.adaptive ? "" : "disabled"}>
-        <div class="hint">Borrow APY the IRM would charge at 90% utilization</div>
-      </div>
+      ${rewardsNote}
+      <details class="advanced">
+        <summary>Market conditions<span class="count"></span></summary>
+        ${fieldHtml("in-util", "Utilization override", "Sets borrow = util × supply after the deltas", { unit: "%", placeholder: (utilizationOf(m) * 100).toFixed(2) })}
+        ${fieldHtml("in-rate-at-target", "Rate at target override", "Borrow APY the IRM would charge at 90% utilization",
+          { unit: "% APY", placeholder: m.adaptive ? (aprToApy(m.rateAtTarget) * 100).toFixed(3) : "n/a", attrs: m.adaptive ? "" : " disabled" })}
+      </details>
       ${commonInputs()}`;
   } else {
     el.innerHTML = `
-      <div class="field">
-        <label>Vault deposit Δ (${escapeHtml(sym)})</label>
-        <input type="text" id="in-deposit" placeholder="0">
-        <div class="hint">${model.vault.version === 1
-          ? "+ deposit (routed through the supply queue, capped by caps), − withdraw (through the withdraw queue, limited by liquidity)"
-          : "+ deposit (to the liquidity adapter, else idle), − withdraw (idle first, then the liquidity adapter)"}</div>
-      </div>
+      <div class="group-title">Your action</div>
+      ${fieldHtml("in-deposit", "Vault deposit Δ", model.vault.version === 1
+        ? "+ deposit (through the supply queue, up to caps), − withdraw (through the withdraw queue, limited by liquidity)"
+        : "+ deposit (to the liquidity adapter, else idle), − withdraw (idle first, then the liquidity adapter)", { unit: sym })}
       <div class="inline-note">To simulate borrowers in the underlying markets, edit Borrow Δ in the table below.</div>
+      <div class="group-title">Rewards</div>
+      ${fieldHtml("in-vault-rwd", "Vault rewards", rewardHint(model.vault.merklApr, model.vault.merklTokens), { unit: "% APR", placeholder: rewardPlaceholder(model.vault.merklApr) })}
+      ${rewardsNote}
       ${commonInputs()}`;
   }
-  el.querySelectorAll("input[type=text]").forEach((i) => i.addEventListener("input", onInput));
+  el.querySelectorAll("input[type=text]").forEach((i) => {
+    if (keep?.values[i.id]) {
+      i.value = keep.values[i.id];
+      i.classList.add("edited");
+    }
+    i.addEventListener("input", onInput);
+  });
+  if (keep) document.getElementById("in-compound").checked = keep.compound;
   document.getElementById("in-compound").addEventListener("change", rerun);
-  document.querySelector("#markets-table tbody").innerHTML = "";
+  if (keep) el.querySelectorAll("details.advanced").forEach((d) => d.open = [...d.querySelectorAll("input[type=text]")].some((i) => i.value));
+  // The underlying markets' Borrow Δ inputs carry over on a refresh (renderMarketsTable keeps what's typed there).
+  if (!keep) document.querySelector("#markets-table tbody").innerHTML = "";
 }
 
 function commonInputs() {
   return `
     <label class="check"><input type="checkbox" id="in-compound" checked> Accrue interest (utilization drifts up)</label>
-    <button class="ghost" onclick="resetScenario()">Reset scenario</button>`;
+    <div class="actions"><button type="button" class="ghost" onclick="resetScenario()">Reset scenario</button></div>`;
 }
 
 function onInput(e) {
@@ -1360,6 +1947,7 @@ function resetScenario() {
     i.value = "";
     i.classList.remove("edited", "invalid");
   });
+  document.getElementById("in-compound").checked = true;
   rerun();
 }
 
@@ -1367,21 +1955,8 @@ function renderControls() {
   const metrics = model.kind === "market"
     ? [["borrow", "Borrow APY"], ["supply", "Supply (lend) APY"]]
     : [["deposit", "Deposit APY"], ["borrow", "Borrow APY (weighted)"]];
-  document.getElementById("metric-seg").innerHTML = metrics
-    .map(([k, l]) => `<button data-k="${k}" class="${k === metric ? "active" : ""}">${l}</button>`).join("");
-  document.querySelectorAll("#metric-seg button").forEach((b) => b.onclick = () => {
-    metric = b.dataset.k;
-    document.querySelectorAll("#metric-seg button").forEach((x) => x.classList.toggle("active", x === b));
-    rerun();
-  });
-
-  document.getElementById("horizon-seg").innerHTML = [7, 30, 60, 90, 180]
-    .map((d) => `<button data-d="${d}" class="${d === horizonDays ? "active" : ""}">${d}d</button>`).join("");
-  document.querySelectorAll("#horizon-seg button").forEach((b) => b.onclick = () => {
-    horizonDays = Number(b.dataset.d);
-    document.querySelectorAll("#horizon-seg button").forEach((x) => x.classList.toggle("active", x === b));
-    rerun();
-  });
+  segButtons("metric-seg", metrics, metric, (k) => { metric = k; rerun(); });
+  segButtons("horizon-seg", [7, 30, 60, 90, 180].map((d) => [d, `${d}d`]), horizonDays, (k) => { horizonDays = Number(k); rerun(); });
 }
 
 // Key of a sample field for a base metric, honouring the rewards toggle.
@@ -1417,8 +1992,8 @@ function valueAt(points, day, key) {
 
 function onDayNInput(e) {
   const raw = e.target.value.trim();
-  const v = parseFloat(raw);
-  const valid = raw === "" || (!isNaN(v) && v >= 0 && v <= 3650);
+  const v = Number(raw);
+  const valid = raw === "" || (/^\d*\.?\d+$|^\d+\.$/.test(raw) && v >= 0 && v <= 3650);
   e.target.classList.toggle("invalid", !valid);
   e.target.classList.toggle("edited", raw !== "" && valid);
   if (!valid) return;
@@ -1454,54 +2029,60 @@ function periodInterest(points, key, day) {
   return Math.expm1(logGrowth(points, key, day) / 365);
 }
 
+const rewardPlaceholder = (apr) => (apr ? (apr * 100).toFixed(2) : "0");
+
+function rewardHint(apr, tokens) {
+  if (model.merklError) return "Merkl unavailable · type a value";
+  return apr ? escapeHtml(`From Merkl: ${fmtPct(apr)}${tokens ? ` in ${tokens}` : ""} · type to override`) : "No live Merkl campaign · type to add one";
+}
+
+// Reward APRs: Merkl's, unless the user typed a value. Applied at today's supply/borrow/deposits.
+function applyRewardInputs() {
+  const apr = (id, merkl, tokens) => {
+    const el = document.getElementById(id);
+    const v = el ? parseNum(el.value) : null;
+    const ok = v === null || (Number.isFinite(v) && v >= 0);
+    el?.classList.toggle("invalid", !ok);
+    return v === null || !ok ? [merkl || 0, tokens || ""] : [v / 100, "your input"];
+  };
+  if (model.kind === "market") {
+    const m = model.markets[model.marketId];
+    [m.supplyRwd0, m.supplyRwdTokens] = apr("in-supply-rwd", m.merklSupply, m.merklSupplyTokens);
+    [m.borrowRwd0, m.borrowRwdTokens] = apr("in-borrow-rwd", m.merklBorrow, m.merklBorrowTokens);
+  } else {
+    [model.vault.rwd0, model.vault.rwdTokens] = apr("in-vault-rwd", model.vault.merklApr, model.vault.merklTokens);
+  }
+}
+
 function rerun() {
   clearTimeout(rerunTimer);
   if (!model) return;
+  applyRewardInputs();
+  syncAdvanced(document.getElementById("scenario-inputs"));
   const compound = document.getElementById("in-compound")?.checked ?? true;
   const base = simulate(model, { withScenario: false, compound });
   const scen = simulate(model, { withScenario: true, compound });
   renderCards(base, scen);
-  renderWarnings([...(model.vault?.loadWarnings || []), ...scen.warnings]);
+  renderWarnings([...(model.loadWarnings || []), ...scen.warnings]);
   renderMarketsTable();
+  document.getElementById("chart-heading").textContent = `${metricName(metric)}${model.kind === "vault" && metric === "borrow" ? " (weighted)" : ""} over ${simDays()} days`;
   renderChart(base, scen);
 }
 
 function renderCards(base, scen) {
   const b0 = base.points[0];
   const s0 = scen.points[0];
-  const scenH = upTo(scen.points, horizonDays);
-  const sEnd = scenH[scenH.length - 1];
+  const sEnd = upTo(scen.points, horizonDays).at(-1);
   const bEnd = upTo(base.points, horizonDays).at(-1);
   const k = key(metric);
   const label = metricName(metric);
+  const weighted = model.kind === "vault" && metric === "borrow" ? " (weighted)" : "";
+  const H = horizonDays;
+  // Green when the move helps you (a higher deposit / supply APY, a lower borrow APY), orange when it hurts.
+  const tone = (from, to) => (Math.abs(to - from) < 5e-5 ? "" : (to > from) !== (metric === "borrow") ? "hf-safe" : "up");
+  const bpsPill = (from, to, suffix) => ({ text: `${fmtBps(to - from)} ${suffix}`, cls: tone(from, to) || "flat" });
 
-  const cards = [];
-  if (dayN != null) {
-    const bk = key("borrow");
-    const sN = valueAt(scen.points, dayN, bk);
-    const bN = valueAt(base.points, dayN, bk);
-    const pN = { borrowRwd: valueAt(scen.points, dayN, "borrowRwd") || 0 };
-    cards.push({
-      label: `${metricName("borrow")}${model.kind === "vault" ? " (weighted)" : ""} at day ${dayN}`,
-      value: fmtPct(sN), cls: deltaClass(s0[bk], sN), highlight: true,
-      sub: `${bN !== sN ? `no action: ${fmtPct(bN)} · ` : ""}effective 0→${dayN}d: ${fmtPct(effectiveApy(scen.points, bk, dayN))}` +
-        ` · interest ${fmtPct(periodInterest(scen.points, bk, dayN), 3)} of principal · util ${fmtPct(valueAt(scen.points, dayN, "util"))}` +
-        rewardsNote(pN, "borrow"),
-    });
-  }
-  {
-    // Instantaneous borrow rate: the annualized per-second rate the IRM charges at that moment (no compounding, no rewards).
-    const at = dayN ?? 0;
-    const r = valueAt(scen.points, at, "borrowRate");
-    const perSecondWad = BigInt(Math.round(r / SECONDS_PER_YEAR * 1e18));
-    cards.push({
-      label: `Instantaneous borrow rate ${dayN != null ? `at day ${dayN}` : "after action"}${model.kind === "vault" ? " (weighted)" : ""}`,
-      value: `${fmtPct(r, 3)} APR`, cls: dayN != null ? deltaClass(s0.borrowRate, r) : deltaClass(b0.borrowRate, r),
-      sub: `${perSecondWad.toLocaleString(LOCALE)} /s (WAD) · e^r − 1 = ${fmtPct(aprToApy(r))} APY`,
-      highlight: dayN != null,
-    });
-  }
-
+  // Hero: the metric right after your action (today's value if there is none), and where it heads.
   let apiNow = null;
   if (model.kind === "market") {
     const m = model.markets[model.marketId];
@@ -1514,72 +2095,105 @@ function renderCards(base, scen) {
   const tokens = model.kind === "market"
     ? model.markets[model.marketId][metric === "borrow" ? "borrowRwdTokens" : "supplyRwdTokens"]
     : metric === "deposit" ? model.vault.rwdTokens : "";
+  const changed = Math.abs(s0[k] - b0[k]) > 1e-9;
+  const rwd = s0[metric + "Rwd"];
+  const sub = [];
+  if (changed) sub.push(`Now <b>${escapeHtml(fmtPct(b0[k]))}</b>.`);
+  if (apiNow != null) sub.push(`Morpho API ${escapeHtml(fmtPct(apiNow))}.`);
+  if (rwd) {
+    const src = tokens === "your input" ? " (your input)" : tokens ? ` in ${escapeHtml(tokens)}` : "";
+    sub.push(includeRewards
+      ? `Includes <b>${metric === "borrow" ? "−" : "+"}${escapeHtml(fmtPct(rwd))}</b> rewards${src}.`
+      : `Excludes ${escapeHtml(fmtPct(rwd))} rewards${src}.`);
+  }
+  renderHero("hero", {
+    label: `${label}${weighted} ${changed ? "after your action" : "now"}`,
+    value: fmtPct(s0[k]),
+    pills: [changed && bpsPill(b0[k], s0[k], "from your action"), bpsPill(s0[k], sEnd[k], `by day ${H}`)],
+    sub: sub.join(" "),
+  });
 
+  // Key stats.
+  const cards = [];
+  if (dayN != null) {
+    const bk = key("borrow");
+    const sN = valueAt(scen.points, dayN, bk);
+    const bN = valueAt(base.points, dayN, bk);
+    const pN = { borrowRwd: valueAt(scen.points, dayN, "borrowRwd") || 0 };
+    cards.push({
+      label: `${metricName("borrow")}${model.kind === "vault" ? " (weighted)" : ""} at day ${dayN}`,
+      value: fmtPct(sN), cls: deltaClass(s0[bk], sN), highlight: true, wide: true,
+      sub: `${bN !== sN ? `no action: ${fmtPct(bN)} · ` : ""}effective 0→${dayN}d: ${fmtPct(effectiveApy(scen.points, bk, dayN))}` +
+        ` · interest ${fmtPct(periodInterest(scen.points, bk, dayN), 3)} of principal · util ${fmtPct(valueAt(scen.points, dayN, "util"))}` +
+        rewardsNote(pN, "borrow"),
+    });
+  }
   cards.push({
-    label: `${label} now`,
-    value: fmtPct(b0[k]),
-    sub: (apiNow != null ? `API: ${fmtPct(apiNow)}` : "model") + rewardsNote(b0, metric) + (tokens && b0[metric + "Rwd"] ? ` (${tokens})` : ""),
+    label: `At day ${H}`,
+    value: fmtPct(sEnd[k]), cls: tone(s0[k], sEnd[k]),
+    sub: `no action: ${fmtPct(bEnd[k])}`,
   });
   cards.push({
-    label: `${label} after action`,
-    value: fmtPct(s0[k]), cls: deltaClass(b0[k], s0[k]),
-    sub: `Δ ${fmtBps(s0[k] - b0[k])}` + rewardsNote(s0, metric),
+    label: `Effective over ${H}d`,
+    value: fmtPct(effectiveApy(scen.points, k, H)),
+    sub: `interest ${fmtPct(periodInterest(scen.points, k, H), 3)} · no action ${fmtPct(effectiveApy(base.points, k, H))}`,
   });
   cards.push({
-    label: `${label} at day ${horizonDays}`,
-    value: fmtPct(sEnd[k]), cls: deltaClass(s0[k], sEnd[k]),
-    sub: `no action: ${fmtPct(bEnd[k])}` + rewardsNote(sEnd, metric),
-  });
-  cards.push({
-    label: `Effective ${label.replace(/^Net /, "net ")} over ${horizonDays}d`,
-    value: fmtPct(effectiveApy(scen.points, k, horizonDays)),
-    sub: `no action: ${fmtPct(effectiveApy(base.points, k, horizonDays))} · ` +
-      `interest ${fmtPct(periodInterest(scen.points, k, horizonDays), 3)}`,
-  });
-  cards.push({
-    label: model.kind === "market" ? "Utilization" : "Utilization (exposure-weighted)",
+    label: model.kind === "market" ? "Utilization" : "Utilization (weighted)",
     value: fmtPct(s0.util), cls: deltaClass(b0.util, s0.util),
-    sub: `now ${fmtPct(b0.util)} → day ${horizonDays} ${fmtPct(sEnd.util)}`,
+    sub: `${changed || Math.abs(s0.util - b0.util) > 1e-9 ? `now ${fmtPct(b0.util)} · ` : ""}day ${H}: ${fmtPct(sEnd.util)}`,
   });
-  if (model.kind === "market") {
-    const m = model.markets[model.marketId];
-    cards.push({
-      label: "Rate at target (APY)",
-      value: m.adaptive ? fmtPct(aprToApy(s0.rateAtTarget)) : "n/a",
-      sub: m.adaptive ? `day ${horizonDays}: ${fmtPct(aprToApy(sEnd.rateAtTarget))}` : "non-adaptive IRM",
-    });
-    const sim = cloneState(model);
-    const saved = model; model = sim; applyScenario(sim); model = saved;
-    const sm = sim.markets[model.marketId];
-    cards.push({
-      label: `Supply / Borrow (${model.symbol})`,
-      value: `${fmtAmtCompact(sm.supply)} / ${fmtAmtCompact(sm.borrow)}`,
-      sub: `liquidity ${fmtAmt(marketLiquidity(sm), model.symbol)} ${fmtUsd(marketLiquidity(sm))}`,
-    });
-  } else {
-    const v = model.vault;
-    const sim = cloneState(model);
-    const saved = model; model = sim; applyScenario(sim);
-    const maxDep = vaultMaxDeposit(sim.vault), maxWd = vaultMaxWithdraw(sim.vault);
-    model = saved;
-    const sub = [`max withdraw ${fmtAmt(maxWd, model.symbol)}`];
-    if (v.version === 2) {
-      sub.push(`max rate ${fmtPct(v.maxRate, 1)} APR (${fmtPct(aprToApy(v.maxRate), 1)} APY)`);
-      if (scen.points.some((p) => p.maxRateBinding)) sub.push("max rate caps the deposit APY");
+
+  // Instantaneous borrow rate: the annualized per-second rate the IRM charges at that moment (no compounding, no rewards).
+  const at = dayN ?? 0;
+  const r = valueAt(scen.points, at, "borrowRate");
+  const perSecondWad = BigInt(Math.round(r / SECONDS_PER_YEAR * 1e18));
+  const rows = [
+    [`Borrow rate ${dayN != null ? `at day ${dayN}` : "after action"}${model.kind === "vault" ? " (weighted)" : ""}`,
+      `${fmtPct(r, 3)} APR · ${fmtPct(aprToApy(r))} APY`],
+    ["Per second (WAD)", `${perSecondWad.toLocaleString(LOCALE)} /s`],
+  ];
+
+  const sim = cloneState(model);
+  const saved = model; model = sim; applyScenario(sim);
+  try {
+    if (model.kind === "market") {
+      const m = saved.markets[saved.marketId];
+      const sm = sim.markets[saved.marketId];
+      cards.push({
+        label: "Rate at target",
+        value: m.adaptive ? fmtPct(aprToApy(s0.rateAtTarget)) : "n/a",
+        sub: m.adaptive ? `APY · day ${H}: ${fmtPct(aprToApy(sEnd.rateAtTarget))}` : "non-adaptive IRM",
+      });
+      rows.push(
+        ["Supply / borrow after action", `${fmtAmtCompact(sm.supply)} / ${fmtAmtCompact(sm.borrow, saved.symbol)}`],
+        ["Liquidity", `${fmtAmt(marketLiquidity(sm), saved.symbol)}${fmtUsd(marketLiquidity(sm)) ? ` (${fmtUsd(marketLiquidity(sm))})` : ""}`],
+      );
+    } else {
+      const v = saved.vault;
+      const maxDep = vaultMaxDeposit(sim.vault), maxWd = vaultMaxWithdraw(sim.vault);
+      cards.push({
+        label: "Max deposit",
+        value: maxDep > 1e12 ? "No cap" : fmtAmtCompact(maxDep),
+        sub: maxDep > 1e12 ? "after your action" : `${saved.symbol}, after your action`,
+      });
+      rows.push(["Max withdraw after action", fmtAmt(maxWd, saved.symbol)]);
+      if (v.version === 2) {
+        const binding = scen.points.some((p) => p.maxRateBinding);
+        rows.push([`Max rate${binding ? " (caps the deposit APY)" : ""}`, `${fmtPct(v.maxRate, 1)} APR · ${fmtPct(aprToApy(v.maxRate), 1)} APY`, binding ? "hf-caution" : ""]);
+      }
     }
-    cards.push({
-      label: "Max deposit after action",
-      value: maxDep > 1e12 ? "no cap" : fmtAmt(maxDep, model.symbol),
-      sub: sub.join(" · "),
-    });
+  } finally {
+    model = saved;
   }
 
   renderCardList("summary-cards", cards);
+  renderKv("details", rows);
 }
 
 function renderCardList(elId, cards) {
   document.getElementById(elId).innerHTML = cards.map((c) => `
-    <div class="card${c.highlight ? " highlight" : ""}">
+    <div class="card${c.highlight ? " highlight" : ""}${c.wide ? " wide" : ""}">
       <div class="card-label">${escapeHtml(c.label)}</div>
       <div class="card-value ${c.cls || ""}">${escapeHtml(c.value)}</div>
       <div class="card-sub">${escapeHtml(c.sub || "")}</div>
@@ -1616,8 +2230,11 @@ function renderMarketsTable() {
   }
 
   // Preserve typed values across re-renders.
-  const typed = {};
-  tbody.querySelectorAll("input").forEach((i) => typed[i.id] = i.value);
+  const typed = {}, invalid = new Set();
+  tbody.querySelectorAll("input").forEach((i) => {
+    typed[i.id] = i.value;
+    if (i.classList.contains("invalid")) invalid.add(i.id);
+  });
   const focused = document.activeElement?.id;
   const caret = document.activeElement?.selectionStart;
   const sym = model.symbol;
@@ -1642,7 +2259,7 @@ function renderMarketsTable() {
     const inputId = `in-mkt-borrow-${id}`;
     return `<tr>
       <td title="${escapeHtml(id)}">${escapeHtml(m0.label)}</td>
-      <td>${m0.borrowable ? `<input type="text" id="${escapeHtml(inputId)}" placeholder="0 ${escapeHtml(sym)}" value="${escapeHtml(typed[inputId] || "")}" class="${typed[inputId] ? "edited" : ""}">` : ""}</td>
+      <td>${m0.borrowable ? `<input type="text" id="${escapeHtml(inputId)}" placeholder="0 ${escapeHtml(sym)}" value="${escapeHtml(typed[inputId] || "")}" class="${typed[inputId] ? "edited" : ""}${invalid.has(inputId) ? " invalid" : ""}">` : ""}</td>
       <td>${m0.lltv ? fmtPct(m0.lltv, 1) : "—"}</td>
       <td>${arrow(exposureNow[id] || 0, exposure[id] || 0, (x) => fmtAmt(x))}</td>
       <td>${capOf(id)}</td>
@@ -1664,6 +2281,34 @@ function renderMarketsTable() {
     const el = document.getElementById(focused);
     if (el) { el.focus(); const c = caret ?? el.value.length; el.setSelectionRange(c, c); }
   }
+}
+
+// Tooltip mode for these charts: the sample nearest the cursor along x on the series, and a single-point marker
+// (dataset.marker) only when the cursor is on it. Chart.js's "index" mode would take a marker's index (0) for every
+// series, jumping the tooltip to day 0, and list markers far from the cursor. All series of a chart share their x grid.
+if (window.Chart) {
+  Chart.Interaction.modes.sample = (chart, e) => {
+    const metas = chart.getSortedVisibleDatasetMetas();
+    const isMarker = (m) => chart.data.datasets[m.index].marker;
+    const main = metas.find((m) => !isMarker(m) && m.data.some((el) => !el.skip));
+    const items = [];
+    if (main) {
+      let best = -1, dist = Infinity;
+      main.data.forEach((el, i) => {
+        const d = Math.abs(el.x - e.x);
+        if (!el.skip && d < dist) { dist = d; best = i; }
+      });
+      for (const m of metas) {
+        if (!isMarker(m) && m.data[best] && !m.data[best].skip) items.push({ element: m.data[best], datasetIndex: m.index, index: best });
+      }
+    }
+    for (const m of metas.filter(isMarker)) {
+      m.data.forEach((el, i) => {
+        if (Math.hypot(el.x - e.x, el.y - e.y) <= 12) items.push({ element: el, datasetIndex: m.index, index: i });
+      });
+    }
+    return items;
+  };
 }
 
 // Y-axis label: enough decimals to tell adjacent ticks apart, with thousands separators.
@@ -1699,13 +2344,13 @@ function renderChart(base, scen) {
     {
       label: changed ? `${metricLabel} (scenario)` : metricLabel,
       data: scenVals, yAxisID: "y",
-      borderColor: "#1f6feb", backgroundColor: "rgba(31,111,235,0.1)",
+      borderColor: C.accent, backgroundColor: "rgba(31,111,235,0.1)",
       fill: true, tension: 0.2, pointRadius: 0, borderWidth: 2, pointStyle: "line",
     },
     {
       label: `${metricLabel} (no action)`,
       data: changed ? baseVals : [], yAxisID: "y",
-      borderColor: "#8b949e", borderDash: [6, 4],
+      borderColor: C.muted, borderDash: [6, 4],
       fill: false, tension: 0.2, pointRadius: 0, borderWidth: 1.5, pointStyle: "line",
     },
     {
@@ -1716,8 +2361,8 @@ function renderChart(base, scen) {
     },
     {
       label: dayN != null ? `${metricLabel} at day ${dayN}` : "",
-      data: dayN != null ? [{ x: dayN, y: valueAt(scen.points, dayN, k) * 100 }] : [], yAxisID: "y",
-      borderColor: "#e6edf3", backgroundColor: "#1f6feb",
+      data: dayN != null ? [{ x: dayN, y: valueAt(scen.points, dayN, k) * 100 }] : [], yAxisID: "y", marker: true,
+      borderColor: C.surface, backgroundColor: C.accent,
       showLine: false, pointRadius: 6, pointHoverRadius: 8, pointBorderWidth: 2,
     },
   ];
@@ -1742,14 +2387,14 @@ function renderChart(base, scen) {
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
-      interaction: { mode: "index", intersect: false },
+      interaction: { mode: "sample", intersect: false },
       plugins: {
         legend: {
-          labels: { color: "#8b949e", usePointStyle: true, boxWidth: 24, boxHeight: 8, padding: 16, filter: (item, data) => data.datasets[item.datasetIndex].data.length > 0 },
+          labels: { color: C.muted, usePointStyle: true, boxWidth: 24, boxHeight: 8, padding: 16, filter: (item, data) => data.datasets[item.datasetIndex].data.length > 0 },
         },
         tooltip: {
-          backgroundColor: "#1c2128", borderColor: "#30363d", borderWidth: 1,
-          titleColor: "#e6edf3", bodyColor: "#c9d1d9", footerColor: "#8b949e",
+          backgroundColor: C.surface, borderColor: C.axis, borderWidth: 1,
+          titleColor: C.text, bodyColor: C.text2, footerColor: C.muted,
           padding: 10, boxPadding: 4, usePointStyle: true,
           callbacks: {
             title: (items) => `Day ${items[0].parsed.x.toFixed(2).replace(/\.?0+$/, "")}`,
@@ -1764,19 +2409,19 @@ function renderChart(base, scen) {
       scales: {
         x: {
           type: "linear",
-          grid: { color: "#21262d" }, border: { color: "#30363d" },
+          grid: { color: C.grid }, border: { color: C.axis },
           min: 0, max: simDays(),
-          ticks: { color: "#8b949e", maxTicksLimit: 10, includeBounds: false, callback: (v) => `Day ${v}` },
+          ticks: { color: C.muted, maxTicksLimit: 10, includeBounds: false, callback: (v) => `Day ${v}` },
         },
         y: {
-          grid: { color: "#21262d" },
+          grid: { color: C.grid },
           grace: "5%", ...yRange,
-          ticks: { color: "#8b949e", callback: fmtAxisPct },
+          ticks: { color: C.muted, callback: fmtAxisPct },
         },
         y2: {
           position: "right", min: 0, max: 100,
           grid: { drawOnChartArea: false },
-          ticks: { color: "rgba(240,136,62,0.8)", callback: (v) => v + "%" },
+          ticks: { color: C.orange, callback: (v) => v + "%" },
         },
       },
     },
@@ -1786,6 +2431,7 @@ function renderChart(base, scen) {
 // ── Borrow Simulator ────────────────────────────────────────────────
 
 const DEFAULT_BORROW_MARKET = "0xb8fc70e82bc5bb53e773626fcc6a23f7eefa036918d7ef216ecfb1950a94a85e"; // wstETH / WETH 96.5% (Ethereum)
+const DEFAULT_BORROW_CHAIN_ID = 1;
 const LIQUIDATION_CURSOR = 0.3;
 const MAX_LIQUIDATION_INCENTIVE_FACTOR = 1.15;
 const PRICE_STEPS = [0, -0.05, -0.1, -0.15, -0.2, -0.25, -0.3, -0.4, -0.5];
@@ -1801,20 +2447,26 @@ let bLoadSeq = 0;
 let bRerunTimer = null;
 let bInitStarted = false;
 let bUrlPrefill = null; // collateral / borrow from the URL, applied to the first market loaded
-let ratesLoad = null;   // promise of the Rates tab's initial load
+let resolveRatesLoad;
+const ratesLoad = new Promise((r) => resolveRatesLoad = r); // settles with the Rates tab's initial load
 
 function liquidationIncentive(lltv) {
   return Math.min(MAX_LIQUIDATION_INCENTIVE_FACTOR, 1 / (1 - LIQUIDATION_CURSOR * (1 - lltv)));
 }
 
+// Market, oracle price (loan token per collateral token) and loan-token USD price, from the REST API.
 async function fetchBorrowMarket(id, chainId) {
-  // Repeated selections merge: this adds collateral decimals/price and the oracle price to MARKET_FIELDS.
-  const d = await gql(`{ marketById(marketId: "${id}", chainId: ${chainId}) {
-    ${MARKET_FIELDS}
-    collateralAsset { decimals price { usd } }
-    state { price }
-  } }`);
-  return d.marketById;
+  const m = await fetchMarketRest(id.toLowerCase(), chainId);
+  if (!m) throw new Error("No Morpho market with that ID on this chain.");
+  if (!m.borrowable) throw new Error("This is an idle market with no collateral, so nothing can be borrowed from it.");
+  if (!m.collToken) throw m.collTokenError || new Error("The collateral token of this market wasn't found.");
+  const [oracle, loanUsd] = await Promise.all([
+    isZeroAddress(m.oracle) ? null : restGet(`/v0/oracles/${chainId}:${m.oracle}/state`),
+    fetchTokenPrice(chainId, m.loanToken.address),
+  ]);
+  const price = oracle?.price != null ? Number(oracle.price) / 10 ** (36 + m.loanToken.decimals - m.collToken.decimals) : null;
+  if (!(price > 0)) throw new Error("The Morpho API has no oracle price for this market.");
+  return { m, price, loanUsd };
 }
 
 // ── Tabs ──
@@ -1825,12 +2477,12 @@ function activateTab(name) {
     b.setAttribute("aria-selected", String(on));
     b.tabIndex = on ? 0 : -1;
   }
-  document.getElementById("tab-rates").hidden = name !== "rates";
-  document.getElementById("tab-borrow").hidden = name !== "borrow";
+  for (const t of ["rates", "borrow", "loop"]) document.getElementById(`tab-${t}`).hidden = name !== t;
   const url = new URL(location.href);
   if (name === "rates") url.searchParams.delete("tab"); else url.searchParams.set("tab", name);
   history.replaceState(null, "", url);
   if (name === "borrow" && !bInitStarted) initBorrowTab();
+  if (name === "loop" && !lReady) initLoopTab();
 }
 
 function setupTabs() {
@@ -1838,8 +2490,11 @@ function setupTabs() {
   for (const b of tabs) {
     b.addEventListener("click", () => activateTab(b.dataset.tab));
     b.addEventListener("keydown", (e) => {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      const next = tabs[(tabs.indexOf(b) + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+      const i = tabs.indexOf(b);
+      const to = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to == null) return;
+      e.preventDefault();
+      const next = tabs[to];
       next.focus();
       activateTab(next.dataset.tab);
     });
@@ -1853,10 +2508,12 @@ async function initBorrowTab() {
   let id = params.get("bid");
   let chainId = Number(params.get("bchain")) || DEFAULT_CHAIN_ID;
   if (!id) {
-    await ratesLoad?.catch(() => {});
+    const seq = bLoadSeq;
+    await ratesLoad.catch(() => {});
+    if (bLoadSeq !== seq) return; // the user loaded a market meanwhile; keep it
     const pick = ratesMarketPick();
     id = pick?.id || DEFAULT_BORROW_MARKET;
-    chainId = pick?.chainId || DEFAULT_CHAIN_ID;
+    chainId = pick ? pick.chainId : DEFAULT_BORROW_CHAIN_ID;
   }
   document.getElementById("b-market-input").value = id;
   setChain(document.getElementById("b-chain-select"), chainId);
@@ -1916,23 +2573,24 @@ async function loadBorrowMarket() {
   btn.disabled = true;
   btn.textContent = "Loading…";
   entity.textContent = "Loading…";
+  const onPace = () => {
+    if (seq === bLoadSeq) entity.textContent = "Loading… pacing requests to stay under Morpho's API rate limit.";
+  };
+  apiPaceListeners.add(onPace);
   try {
-    const api = await fetchBorrowMarket(id, chainId).catch((e) => {
-      throw isNotFound(e) ? new Error("No Morpho market with that ID on this chain.") : e;
-    });
-    if (!api.collateralAsset) throw new Error("This is an idle market with no collateral, so nothing can be borrowed from it.");
-    const ld = api.loanAsset.decimals, cd = api.collateralAsset.decimals;
-    const price = api.state?.price != null ? Number(api.state.price) / 10 ** (36 + ld - cd) : null;
-    if (!(price > 0)) throw new Error("The Morpho API has no oracle price for this market.");
-    const m = buildMarket(api);
+    const merklP = fetchMerklRewards(chainId).then((rewards) => ({ rewards }), (error) => ({ error }));
+    const { m, price, loanUsd } = await fetchBorrowMarket(id, chainId);
+    const loaded = { markets: { [m.id]: m }, loadWarnings: rateWarnings({ [m.id]: m }) };
+    attachMerkl(loaded, await merklP);
     if (seq !== bLoadSeq) return;
 
     const keep = bmodel?.market.id === m.id && bmodel.chainId === chainId ? readBorrowInputs() : null;
     bmodel = {
       chainId, market: m,
       base: { kind: "market", markets: { [m.id]: m }, marketId: m.id, vault: null },
-      loanSymbol: api.loanAsset.symbol, collSymbol: api.collateralAsset.symbol,
-      price, loanUsd: api.loanAsset.price?.usd ?? null, lif: liquidationIncentive(m.lltv),
+      loanSymbol: m.loanToken.symbol, collSymbol: m.collToken.symbol,
+      price, loanUsd, lif: liquidationIncentive(m.lltv),
+      loadWarnings: loaded.loadWarnings,
     };
     renderBorrowEntity();
     renderBorrowInputs(keep || { ...defaultPosition(), ...takeUrlPrefill() });
@@ -1943,8 +2601,10 @@ async function loadBorrowMarket() {
   } catch (e) {
     if (seq !== bLoadSeq) return;
     console.error(e);
-    entity.innerHTML = `<span class="error">${escapeHtml(e.message)}</span>`;
+    entity.innerHTML = `<span class="error">${escapeHtml(e.message)}</span>` +
+      (bmodel ? `<span class="muted"> Still showing ${escapeHtml(bmodel.market.label)}.</span>` : "");
   } finally {
+    apiPaceListeners.delete(onPace);
     if (seq === bLoadSeq) {
       btn.disabled = false;
       btn.textContent = "Load";
@@ -2005,57 +2665,78 @@ function renderBorrowEntity() {
     `${bUsd(bmodel.price) ? ` (${bUsd(bmodel.price)})` : ""} · liquidation incentive ${fmtPct(bmodel.lif - 1, 2)}${m.adaptive ? "" : " · non-adaptive IRM (rate held constant)"}</span>`;
 }
 
+const BORROW_CHIPS = [25, 50, 75, 90]; // % of the max borrow at LLTV
+
 function renderBorrowInputs(v) {
   const m = bmodel.market;
-  const cs = escapeHtml(bmodel.collSymbol), ls = escapeHtml(bmodel.loanSymbol);
-  const val = (k) => escapeHtml(v[k] || "");
-  const field = (id, label, hint, placeholder = "0", override = false) => `
-    <div class="field">
-      <label for="${id}">${label}</label>
-      <input type="text" id="${id}" inputmode="decimal" placeholder="${escapeHtml(placeholder)}" value="${val(id.slice(2))}"${override ? " data-override" : ""}>
-      <div class="hint" id="${id}-hint">${hint}</div>
-    </div>`;
+  const cs = bmodel.collSymbol, ls = bmodel.loanSymbol;
+  const val = (id) => v[id.slice(2)] || "";
+  const f = (id, label, hint, opts = {}) => fieldHtml(id, label, hint, { value: val(id), ...opts });
+  const override = { attrs: " data-override" };
+  const advancedOpen = ["b-supply", "b-oborrow", "b-util", "b-rat"].some((id) => val(id).trim() !== "");
   document.getElementById("b-inputs").innerHTML = `
     <div class="group-title">Your position</div>
-    ${field("b-coll", `Collateral (${cs})`, "")}
+    ${f("b-coll", "Collateral", "", { unit: cs })}
     <div class="field">
-      <label for="b-borrow">Borrow (${ls})</label>
-      <input type="text" id="b-borrow" inputmode="decimal" placeholder="0" value="${val("borrow")}">
-      <div class="chips"><span class="chips-label">% of max:</span>${[25, 50, 75, 90].map((p) => `<button class="chip" data-f="${p / 100}" title="Borrow ${p}% of the max at LLTV">${p}%</button>`).join("")}</div>
+      <div class="range-head">
+        <label for="b-borrow">Borrow${unitFits(ls) ? `<span class="sr-only"> (${escapeHtml(ls)})</span>` : ` (${escapeHtml(ls)})`}</label>
+        ${ZONE_LEGEND}
+      </div>
+      ${unitInput("b-borrow", { value: val("b-borrow"), unit: ls })}
+      <div class="range-track b-range">
+        <input type="range" class="risk-range" id="b-borrow-range" min="0" max="100" step="0.1" value="0" aria-label="Borrow, as a percentage of the max at LLTV">
+        <div class="range-scale"><span>0</span><span id="b-borrow-max"></span></div>
+      </div>
+      <div class="chips" id="b-borrow-chips" role="group" aria-label="Borrow a share of the max">
+        <span class="chips-label">% of max</span>${BORROW_CHIPS.map((p) =>
+          `<button type="button" class="chip" data-f="${p / 100}" aria-pressed="false" title="Borrow ${p}% of the max at LLTV">${p}%</button>`).join("")}
+      </div>
       <div class="hint" id="b-borrow-hint"></div>
     </div>
     <div class="group-title">Collateral price</div>
     <div class="field-row">
-      ${field("b-shock", "Change now (%)", "e.g. −10 for a 10% drop", "0", true)}
-      ${field("b-trend", "Trend (% / 30d)", "compounds over time", "0", true)}
+      ${f("b-shock", "Change now", "e.g. −10 for a 10% drop", { unit: "%", ...override })}
+      ${f("b-trend", "Trend", "compounds over time", { unit: "% / 30d", ...override })}
     </div>
-    <div class="group-title">Market conditions</div>
-    <div class="field-row">
-      ${field("b-supply", `Other supply Δ`, "+ lend, − withdraw", "0", true)}
-      ${field("b-oborrow", `Other borrow Δ`, "+ borrow, − repay", "0", true)}
-    </div>
-    ${field("b-util", "Utilization override (%)", "Before your borrow: other borrow = util × supply", (utilizationOf(m) * 100).toFixed(2), true)}
-    ${field("b-rat", "Rate at target override (APY %)", "Borrow APY the IRM would charge at 90% utilization",
-      m.adaptive ? (aprToApy(m.rateAtTarget) * 100).toFixed(3) : "n/a", true)}
-    <button class="ghost" onclick="resetBorrowScenario()">Reset market &amp; price</button>`;
+    <details class="advanced"${advancedOpen ? " open" : ""}>
+      <summary>Market conditions<span class="count"></span></summary>
+      <div class="field-row">
+        ${f("b-supply", "Other supply Δ", "+ lend, − withdraw", { unit: ls, ...override })}
+        ${f("b-oborrow", "Other borrow Δ", "+ borrow, − repay", { unit: ls, ...override })}
+      </div>
+      ${f("b-util", "Utilization override", "Before your borrow: other borrow = util × supply", { unit: "%", placeholder: (utilizationOf(m) * 100).toFixed(2), ...override })}
+      ${f("b-rat", "Rate at target override", "Borrow APY the IRM would charge at 90% utilization",
+        { unit: "% APY", placeholder: m.adaptive ? (aprToApy(m.rateAtTarget) * 100).toFixed(3) : "n/a", attrs: ` data-override${m.adaptive ? "" : " disabled"}` })}
+    </details>
+    <div class="actions"><button type="button" class="ghost" onclick="resetBorrowScenario()">Reset market &amp; price</button></div>`;
 
-  if (!m.adaptive) document.getElementById("b-rat").disabled = true;
+  const schedule = () => { clearTimeout(bRerunTimer); bRerunTimer = setTimeout(bRerun, 120); };
   for (const id of BORROW_INPUT_IDS) {
     const el = document.getElementById(id);
     if (el.hasAttribute("data-override")) el.classList.toggle("edited", el.value.trim() !== "");
     el.addEventListener("input", () => {
       if (el.hasAttribute("data-override")) el.classList.toggle("edited", el.value.trim() !== "");
-      clearTimeout(bRerunTimer);
-      bRerunTimer = setTimeout(bRerun, 120);
+      schedule();
     });
   }
-  document.querySelectorAll("#b-inputs .chip").forEach((c) => c.onclick = () => {
-    const coll = readNum("b-coll") || 0;
-    const max = coll * bmodel.price * bmodel.market.lltv * Number(c.dataset.f);
-    document.getElementById("b-borrow").value = String(roundDown(max, 4));
+  // Dragging the slider sets the borrow as a share of the max; reruns at most every ~16 ms.
+  let slidePending = false;
+  document.getElementById("b-borrow-range").addEventListener("input", (e) => {
+    const max = borrowMax();
+    document.getElementById("b-borrow").value = max > 0 ? String(roundDown(max * Number(e.target.value) / 100, 4)) : "0";
+    if (!slidePending) {
+      slidePending = true;
+      setTimeout(() => { slidePending = false; bRerun(); }, 16);
+    }
+  });
+  document.querySelectorAll("#b-borrow-chips .chip").forEach((c) => c.onclick = () => {
+    document.getElementById("b-borrow").value = String(roundDown(borrowMax() * Number(c.dataset.f), 4));
     bRerun();
   });
 }
+
+// Max borrow at LLTV for the collateral entered, at today's oracle price.
+const borrowMax = () => (readNum("b-coll", { min: 0 }) || 0) * bmodel.price * bmodel.market.lltv;
 
 function roundDown(x, sig) {
   if (!(x > 0)) return 0;
@@ -2074,17 +2755,8 @@ function resetBorrowScenario() {
 }
 
 function renderBorrowControls() {
-  const seg = (elId, items, active, onPick) => {
-    const el = document.getElementById(elId);
-    el.innerHTML = items.map(([k, l]) => `<button data-k="${k}" class="${k === active ? "active" : ""}">${l}</button>`).join("");
-    el.querySelectorAll("button").forEach((b) => b.onclick = () => {
-      el.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-      onPick(b.dataset.k);
-      bRerun();
-    });
-  };
-  seg("b-view-seg", BORROW_VIEWS, bView, (k) => bView = k);
-  seg("b-horizon-seg", BORROW_HORIZONS.map((d) => [String(d), d === 365 ? "1y" : `${d}d`]), String(bHorizon), (k) => bHorizon = Number(k));
+  segButtons("b-view-seg", BORROW_VIEWS, bView, (k) => { bView = k; bRerun(); });
+  segButtons("b-horizon-seg", BORROW_HORIZONS.map((d) => [d, d === 365 ? "1y" : `${d}d`]), bHorizon, (k) => { bHorizon = Number(k); bRerun(); });
 }
 
 // ── Simulation ──
@@ -2103,13 +2775,14 @@ function applyBorrowScenario(state, pos, warnings) {
   applyMarketChanges(m, {
     supplyDelta: readNum("b-supply") || 0,
     borrowDelta: readNum("b-oborrow") || 0,
-    util: readNum("b-util"),
-    rateAtTarget: readNum("b-rat"),
+    util: readNum("b-util", { min: 0, max: 100 }),
+    rateAtTarget: readNum("b-rat", { min: 0 }),
     label: "Other borrowers",
   }, sym, warnings);
   pos.liquidity = marketLiquidity(m);
   pos.applied = false;
-  if (pos.borrow > 0) {
+  // A borrow without collateral, or past the max at LLTV, reverts (bRerun warns about it), so rates are simulated without it.
+  if (pos.borrow > 0 && pos.coll > 0 && !exceeds(pos.borrow, pos.max)) {
     if (exceeds(pos.borrow, pos.liquidity)) {
       warnings.push(`Your borrow of ${fmtAmt(pos.borrow, sym)} exceeds the market's liquidity of ${fmtAmt(pos.liquidity, sym)}, so it would revert. Rates are simulated without it.`);
     } else {
@@ -2159,23 +2832,26 @@ function liquidationTime(path, trend) {
 function bRerun() {
   clearTimeout(bRerunTimer);
   if (!bmodel) return;
-  const pos = { coll: Math.max(0, readNum("b-coll") || 0), borrow: Math.max(0, readNum("b-borrow") || 0) };
+  const pos = { coll: readNum("b-coll", { min: 0 }) || 0, borrow: readNum("b-borrow", { min: 0 }) || 0 };
+  const maxBorrow = pos.max = pos.coll * bmodel.price * bmodel.market.lltv;
   const shock = readPctChange("b-shock");
   const trend = readPctChange("b-trend");
   const warnings = [];
-  const base = simulate(bmodel.base, { compound: true, days: bHorizon });
+  // `base` is the market with your market-condition changes but without your borrow, so differences are yours alone.
+  const base = simulate(bmodel.base, { compound: true, days: bHorizon, apply: (s) => applyBorrowScenario(s, { ...pos, borrow: 0 }, []) });
   const scen = simulate(bmodel.base, { compound: true, days: bHorizon, apply: (s) => applyBorrowScenario(s, pos, warnings) });
   const path = positionPath(scen.points, pos, shock, trend);
   const liq = liquidationTime(path, trend);
 
-  const maxBorrow = pos.coll * bmodel.price * bmodel.market.lltv;
-  if (pos.borrow > 0 && pos.coll <= 0) warnings.unshift("Add collateral: a borrow without collateral would revert.");
-  else if (exceeds(pos.borrow, maxBorrow)) warnings.unshift(`Your borrow exceeds the max of ${fmtAmt(maxBorrow, bmodel.loanSymbol)} at LLTV for this collateral, so opening it would revert.`);
+  if (pos.borrow > 0 && pos.coll <= 0) warnings.unshift("Add collateral: a borrow without collateral would revert. Rates are simulated without it.");
+  else if (exceeds(pos.borrow, maxBorrow)) warnings.unshift(`Your borrow exceeds the max of ${fmtAmt(maxBorrow, bmodel.loanSymbol)} at LLTV for this collateral, so opening it would revert. Rates are simulated without it.`);
 
   renderPositionHints(pos, shock, maxBorrow);
   renderBorrowCards({ pos, path, liq, base, scen, shock, trend, maxBorrow });
-  renderWarningList("b-warnings", warnings);
+  renderWarningList("b-warnings", [...bmodel.loadWarnings, ...warnings]);
   renderPriceTable(pos, path);
+  syncAdvanced(document.getElementById("b-inputs"));
+  document.getElementById("b-chart-heading").textContent = `${BORROW_VIEWS.find(([k]) => k === bView)[1]} over ${bHorizon === 365 ? "a year" : `${bHorizon} days`}`;
   renderBorrowChart(path, base.points, liq);
   syncBorrowUrl();
 }
@@ -2220,15 +2896,27 @@ function fmtDuration(days) {
   return `~${(days / 365).toFixed(1)} years`;
 }
 
-// Echo the parsed amounts under the inputs, so "1.5m" or a long number reads back unambiguously.
+// Echo the parsed amounts under the inputs, so "1.5m" or a long number reads back unambiguously; sync the borrow slider
+// and chips to the borrow.
 function renderPositionHints(pos, shock, maxBorrow) {
   const ls = bmodel.loanSymbol, cs = bmodel.collSymbol;
   const collValue = pos.coll * bmodel.price * (1 + shock);
   const usd = (x) => (bUsd(x) ? ` (${bUsd(x)})` : "");
   document.getElementById("b-coll-hint").textContent = pos.coll > 0
     ? `${fmtAmt(pos.coll, cs)} ≈ ${fmtAmt(collValue, ls)}${usd(collValue)}` : "";
-  document.getElementById("b-borrow-hint").textContent =
-    `${pos.borrow > 0 ? `${fmtAmt(pos.borrow, ls)}${usd(pos.borrow)} · ` : ""}max ${fmtAmt(maxBorrow, ls)} at LLTV`;
+  document.getElementById("b-borrow-hint").textContent = pos.borrow > 0
+    ? `${fmtAmt(pos.borrow, ls)}${usd(pos.borrow)}${maxBorrow > 0 ? ` · ${fmtPct(pos.borrow / maxBorrow, 1)} of max` : ""}` : "";
+
+  const range = document.getElementById("b-borrow-range");
+  const share = maxBorrow > 0 ? pos.borrow / maxBorrow * 100 : 0;
+  range.disabled = !(maxBorrow > 0);
+  if (document.activeElement !== range) range.value = String(Math.min(100, share));
+  // HF after the price change = (1 + shock) / share of max, so each band starts at (1 + shock) / HF.
+  setRiskTrack(range, (h) => (1 + shock) / h * 100);
+  const hf = pos.borrow > 0 ? maxBorrow * (1 + shock) / pos.borrow : Infinity;
+  range.setAttribute("aria-valuetext", `${fmtPct(share / 100, 1)} of max, health factor ${fmtHf(hf)}`);
+  document.getElementById("b-borrow-max").textContent = maxBorrow > 0 ? `max ${fmtAmtCompact(maxBorrow, ls)}` : "add collateral";
+  syncChips("#b-borrow-chips .chip", (c) => maxBorrow > 0 && Math.abs(roundDown(maxBorrow * Number(c.dataset.f), 4) - pos.borrow) < 1e-9 * Math.max(1, pos.borrow));
 }
 
 function renderWarningList(elId, warnings) {
@@ -2239,22 +2927,36 @@ function renderBorrowCards({ pos, path, liq, base, scen, shock, trend, maxBorrow
   const ls = bmodel.loanSymbol, cs = bmodel.collSymbol;
   const now = path[0], end = path[path.length - 1];
   const H = bHorizon;
-  const cards = [];
+  const hasDebt = now.debt > 0;
+  const lltv = bmodel.market.lltv;
 
-  const ltv = pos.coll > 0 && now.price > 0 ? now.debt / (pos.coll * now.price) : null;
-  cards.push({
-    label: "Health factor", highlight: true,
-    value: fmtHf(now.hf), cls: Number.isFinite(now.hf) ? hfClass(now.hf) : "",
-    sub: `${hfStatus(now.hf)} · LTV ${ltv != null ? fmtPct(ltv, 1) : "—"} of ${fmtPct(bmodel.market.lltv, 1)} max · day ${H}: ${fmtHf(end.hf)}`,
+  // Hero: the health factor, and how far the price can fall before liquidation.
+  const hasColl = pos.coll > 0;
+  const ltv = hasColl && now.price > 0 ? now.debt / (pos.coll * now.price) : null;
+  // Measured from the price after "Change now", the same price the health factor beside it uses.
+  const drop = hasDebt && hasColl ? 1 - now.liqPrice / now.price : null;
+  let sub;
+  if (!hasDebt) sub = hasColl ? "No debt, so nothing to liquidate. Enter a borrow or drag the slider." : "Enter collateral and a borrow to see your position.";
+  else if (!hasColl) sub = "No collateral, so this borrow can't be opened.";
+  else if (now.hf < 1) sub = `Liquidatable now: LTV <b>${escapeHtml(fmtPct(ltv, 1))}</b> is over the ${escapeHtml(fmtPct(lltv, 1))} LLTV.`;
+  else sub = `Liquidated if ${escapeHtml(cs)} falls <b>${escapeHtml(fmtPct(drop, 1))}</b>${shock ? " more" : ""}, to ${escapeHtml(fmtPrice(now.liqPrice))} ${escapeHtml(ls)}` +
+    `${bUsd(now.liqPrice) ? ` (${escapeHtml(bUsd(now.liqPrice))})` : ""}. LTV <b>${escapeHtml(fmtPct(ltv, 1))}</b> of ${escapeHtml(fmtPct(lltv, 1))}.`;
+  const hfTrend = hasDebt && hasColl && Number.isFinite(end.hf)
+    ? { text: `${fmtHf(end.hf)} at day ${H}`, cls: Math.abs(end.hf - now.hf) < 5e-4 ? "flat" : end.hf < now.hf ? "up" : "down" } : null;
+  renderHero("b-hero", {
+    label: shock ? `Health factor after a ${shock > 0 ? "+" : "−"}${fmtPct(Math.abs(shock), 1)} price move` : "Health factor",
+    value: hasDebt && !hasColl ? "—" : fmtHf(now.hf), cls: hasColl && Number.isFinite(now.hf) ? hfClass(now.hf) : "",
+    pills: [hasDebt && hasColl && { text: hfStatus(now.hf), cls: hfClass(now.hf) }, hfTrend],
+    sub,
   });
 
-  if (Number.isFinite(now.liqPrice) && now.debt > 0) {
-    const drop = now.liqPrice / bmodel.price - 1;
+  // Key stats.
+  const cards = [];
+  if (hasDebt && pos.coll > 0) {
     cards.push({
-      label: `Liquidation price (${ls} per ${cs})`,
+      label: "Liquidation price",
       value: fmtPrice(now.liqPrice), cls: hfClass(now.hf),
-      sub: `${drop <= 0 ? `${fmtPct(-drop, 1)} below` : `${fmtPct(drop, 1)} above`} the oracle's ${fmtPrice(bmodel.price)}` +
-        `${bUsd(now.liqPrice) ? ` · ≈ ${bUsd(now.liqPrice)}` : ""} · day ${H}: ${fmtPrice(end.liqPrice)}`,
+      sub: `${ls} per ${cs} · day ${H}: ${fmtPrice(end.liqPrice)}`,
     });
   } else {
     cards.push({ label: "Liquidation price", value: "—", sub: pos.coll > 0 ? "no debt" : "no collateral" });
@@ -2264,7 +2966,7 @@ function renderBorrowCards({ pos, path, liq, base, scen, shock, trend, maxBorrow
   const liqCard = { label: "Liquidated in", sub: why };
   if (liq.kind === "none") Object.assign(liqCard, { value: "—", sub: "no debt" });
   else if (liq.kind === "now") Object.assign(liqCard, { value: "Now", cls: "hf-liq", sub: "health factor is below 1" });
-  else if (liq.kind === "never") Object.assign(liqCard, { value: liq.beyond ? "> 100 years" : "Never", cls: "hf-safe", sub: liq.beyond ? why : `price growth outpaces interest (${why})` });
+  else if (liq.kind === "never") Object.assign(liqCard, { value: liq.beyond ? "> 100 years" : "Never", cls: "hf-safe", sub: liq.beyond ? why : `price growth outpaces interest` });
   else Object.assign(liqCard, {
     value: fmtDuration(liq.day), cls: liq.day < 30 ? "hf-liq" : liq.day < 180 ? "hf-risk" : "",
     sub: `${liq.kind === "extrap" ? `extrapolated past day ${H}` : `day ${liq.day.toFixed(1)}`} · ${why}`,
@@ -2275,36 +2977,33 @@ function renderBorrowCards({ pos, path, liq, base, scen, shock, trend, maxBorrow
   const m = bmodel.market;
   const rw = marketRewards(m).borrow;
   cards.push({
-    label: "Borrow APY with your borrow",
+    label: "Borrow APY",
     value: fmtPct(s0.borrow), cls: Math.abs(s0.borrow - b0.borrow) >= 5e-5 ? deltaClass(b0.borrow, s0.borrow) : "",
-    sub: `market now ${fmtPct(b0.borrow)} (${fmtBps(s0.borrow - b0.borrow)}) · ` +
-      `util ${fmtPct(b0.util, 1)} → ${fmtPct(s0.util, 1)}${rw ? ` · rewards −${fmtPct(rw)}` : ""}`,
+    sub: pos.applied ? `with your borrow · ${fmtBps(s0.borrow - b0.borrow)}` : pos.borrow > 0 ? "without your borrow, which can't open" : "market, no borrow",
   });
 
   const interest = end.debt - now.debt;
   cards.push({
     label: `Interest over ${H}d`,
-    value: fmtAmt(interest, ls),
-    sub: `${bUsd(interest) ? `≈ ${bUsd(interest)} · ` : ""}effective ${fmtPct(effectiveApy(scen.points, "borrow", H))} APY · ` +
-      `borrow APY day ${H}: ${fmtPct(end.borrowApy)}`,
+    value: fmtAmtCompact(interest, ls),
+    sub: `${bUsd(interest) ? `≈ ${bUsd(interest)} · ` : ""}effective ${fmtPct(effectiveApy(scen.points, "borrow", H))} APY`,
   });
-
-  const room = Math.max(0, maxBorrow * (1 + shock) - now.debt);
-  cards.push({
-    label: "Max borrow at LLTV",
-    value: fmtAmt(maxBorrow, ls),
-    sub: `${pos.borrow > 0 ? `${fmtAmt(room, ls)} more before liquidation · ` : ""}market liquidity ${fmtAmtCompact(pos.liquidity, ls)}`,
-  });
-
-  if (now.debt > 0) {
-    const penalty = now.debt * (bmodel.lif - 1);
-    cards.push({
-      label: "Liquidation penalty",
-      value: fmtPct(bmodel.lif - 1, 2),
-      sub: `≈ ${fmtAmt(penalty, ls)}${bUsd(penalty) ? ` (${bUsd(penalty)})` : ""} of collateral on a full liquidation`,
-    });
-  }
   renderCardList("b-cards", cards);
+
+  // Details.
+  const usd = (x) => (bUsd(x) ? ` (${bUsd(x)})` : "");
+  const room = Math.max(0, maxBorrow * (1 + shock) - now.debt);
+  const penalty = now.debt * (bmodel.lif - 1);
+  renderKv("b-details", [
+    ["Max borrow at LLTV", `${fmtAmt(maxBorrow, ls)}${usd(maxBorrow)}`],
+    pos.borrow > 0 && ["Room before liquidation", `${fmtAmt(room, ls)}${usd(room)}`, room > 0 ? "" : "hf-liq"],
+    ["Market liquidity", `${fmtAmtCompact(pos.liquidity, ls)}${usd(pos.liquidity)}`],
+    ["Utilization", Math.abs(s0.util - b0.util) > 1e-9 ? `${fmtPct(b0.util, 1)} → ${fmtPct(s0.util, 1)} with your borrow` : fmtPct(b0.util, 1)],
+    pos.applied && Math.abs(s0.borrow - b0.borrow) >= 5e-7 && ["Borrow APY without you", fmtPct(b0.borrow)],
+    [`Borrow APY at day ${H}`, fmtPct(end.borrowApy), deltaClass(s0.borrow, end.borrowApy)],
+    rw > 0 && ["Merkl borrow rewards", `−${fmtPct(rw)}${m.borrowRwdTokens ? ` in ${m.borrowRwdTokens}` : ""} · net ${fmtPct(s0.borrowNet ?? s0.borrow - rw)}`, "hf-safe"],
+    ["Liquidation penalty", `${fmtPct(bmodel.lif - 1, 2)}${hasDebt ? ` · ≈ ${fmtAmt(penalty, ls)}${usd(penalty)} on a full liquidation` : ""}`],
+  ]);
 }
 
 function renderPriceTable(pos, path) {
@@ -2314,6 +3013,9 @@ function renderPriceTable(pos, path) {
   const H = bHorizon;
   document.getElementById("b-table-sub").textContent =
     `Collateral price moves from today's oracle price of ${fmtPrice(bmodel.price)} ${ls} per ${cs}. "Day ${H}" keeps that price and adds ${H} days of interest.`;
+  document.getElementById("b-table-legend").innerHTML = legendHtml([
+    ["var(--zone-safe)", "Safe (1.25+)"], ["var(--zone-caution)", "Caution"], ["var(--zone-risk)", "At risk (under 1.05)"], ["var(--danger)", "Liquidatable"],
+  ]);
   document.querySelector("#b-price-table thead").innerHTML = `<tr>
     <th>Price change</th><th>${escapeHtml(cs)} price (${escapeHtml(ls)})</th><th>≈ USD</th><th>Collateral value</th>
     <th>LTV</th><th>Health factor</th><th>HF at day ${H}</th><th>Status</th></tr>`;
@@ -2322,20 +3024,21 @@ function renderPriceTable(pos, path) {
   if (now.debt > 0 && pos.coll > 0) rows.push({ change: now.liqPrice / bmodel.price - 1, liq: true });
   rows.sort((a, b) => b.change - a.change || (a.liq ? -1 : 1));
 
+  const heat = (hf) => (Number.isFinite(hf) ? `${hfClass(hf)} ${hfClass(hf).replace("hf-", "hm-")}` : "");
   document.querySelector("#b-price-table tbody").innerHTML = rows.filter((r) => r.change > -1).map((r) => {
     const price = bmodel.price * (1 + r.change);
     const collValue = pos.coll * price;
     const hf = now.debt > 0 ? collValue * lltv / now.debt : Infinity;
     const hfEnd = end.debt > 0 ? collValue * lltv / end.debt : Infinity;
     const st = r.liq ? "hf-liq" : Number.isFinite(hf) ? hfClass(hf) : "";
-    return `<tr class="${r.liq ? "row-liq" : ""}">
+    return `<tr class="${r.liq ? "row-liq" : r.change === 0 ? "cur" : ""}">
       <td>${r.liq ? `Liquidation · ` : ""}${r.change === 0 ? "Now" : `${r.change > 0 ? "+" : "−"}${fmtPct(Math.abs(r.change), r.liq ? 2 : 0)}`}</td>
       <td>${fmtPrice(price)}</td>
       <td>${bUsd(price) || "—"}</td>
-      <td>${fmtAmt(collValue, ls)}</td>
+      <td>${escapeHtml(fmtAmt(collValue, ls))}</td>
       <td>${collValue > 0 ? fmtPct(now.debt / collValue, 1) : "—"}</td>
-      <td class="${st}">${fmtHf(hf)}</td>
-      <td class="${Number.isFinite(hfEnd) ? hfClass(hfEnd) : ""}">${fmtHf(hfEnd)}</td>
+      <td class="${heat(hf)}">${fmtHf(hf)}</td>
+      <td class="${heat(hfEnd)}">${fmtHf(hfEnd)}</td>
       <td><span class="status ${st}">${r.liq ? "Threshold" : hfStatus(hf)}</span></td>
     </tr>`;
   }).join("");
@@ -2348,8 +3051,8 @@ function renderBorrowChart(path, basePoints, liq) {
   const liqPoint = liq.kind === "sim" ? liq.day : liq.kind === "now" ? 0 : null;
   const marker = (y) => ({
     label: liqPoint == null ? "" : liqPoint === 0 ? "Liquidatable now" : `Liquidation (day ${liqPoint.toFixed(1)})`,
-    data: liqPoint != null ? [{ x: liqPoint, y }] : [], yAxisID: "y",
-    borderColor: "#e6edf3", backgroundColor: "#f85149", showLine: false, pointRadius: 6, pointHoverRadius: 8, pointBorderWidth: 2,
+    data: liqPoint != null ? [{ x: liqPoint, y }] : [], yAxisID: "y", marker: true,
+    borderColor: C.surface, backgroundColor: C.danger, showLine: false, pointRadius: 6, pointHoverRadius: 8, pointBorderWidth: 2,
   });
   const line = (label, data, color, extra = {}) => ({
     label, data, yAxisID: "y", borderColor: color, fill: false, tension: 0.2,
@@ -2360,8 +3063,8 @@ function renderBorrowChart(path, basePoints, liq) {
   if (bView === "health") {
     const hfs = hasDebt ? xy((p) => p.hf) : [];
     datasets = [
-      line("Health factor", hfs, "#1f6feb", { fill: true, backgroundColor: "rgba(31,111,235,0.1)" }),
-      line("Liquidation threshold (1.0)", hasDebt ? xy(() => 1) : [], "#f85149", { borderDash: [6, 4], borderWidth: 1.5 }),
+      line("Health factor", hfs, C.accent, { fill: true, backgroundColor: "rgba(31,111,235,0.1)" }),
+      line("Liquidation threshold (1.0)", hasDebt ? xy(() => 1) : [], C.danger, { borderDash: [6, 4], borderWidth: 1.5 }),
       marker(1),
     ];
     const ys = hfs.map((p) => p.y).filter(Number.isFinite);
@@ -2371,8 +3074,8 @@ function renderBorrowChart(path, basePoints, liq) {
     tooltipLabel = (c) => `${c.dataset.label}: ${fmtHf(c.parsed.y)}`;
   } else if (bView === "price") {
     datasets = [
-      line(`${cs} price`, xy((p) => p.price), "#1f6feb"),
-      line("Liquidation price", hasDebt ? xy((p) => p.liqPrice) : [], "#f85149", { borderDash: [6, 4], borderWidth: 1.5 }),
+      line(`${cs} price`, xy((p) => p.price), C.accent),
+      line("Liquidation price", hasDebt ? xy((p) => p.liqPrice) : [], C.danger, { borderDash: [6, 4], borderWidth: 1.5 }),
       marker(liqPoint != null ? path.find((p) => p.day >= liqPoint)?.liqPrice ?? path[0].liqPrice : 0),
     ];
     yRange = minSpanRange([...datasets[0].data, ...datasets[1].data].map((p) => p.y), 0, 0.01);
@@ -2381,8 +3084,8 @@ function renderBorrowChart(path, basePoints, liq) {
   } else {
     const withYou = xy((p) => p.borrowApy * 100);
     datasets = [
-      line("Borrow APY (with your borrow)", withYou, "#1f6feb", { fill: true, backgroundColor: "rgba(31,111,235,0.1)" }),
-      line("Borrow APY (market without it)", xy((p) => p.borrow * 100, basePoints), "#8b949e", { borderDash: [6, 4], borderWidth: 1.5 }),
+      line("Borrow APY (with your borrow)", withYou, C.accent, { fill: true, backgroundColor: "rgba(31,111,235,0.1)" }),
+      line("Borrow APY (market without it)", xy((p) => p.borrow * 100, basePoints), C.muted, { borderDash: [6, 4], borderWidth: 1.5 }),
       line("Utilization", xy((p) => p.util * 100), "rgba(240,136,62,0.7)", { yAxisID: "y2", borderDash: [2, 3], borderWidth: 1.5 }),
     ];
     yRange = minSpanRange([...datasets[0].data, ...datasets[1].data].map((p) => p.y), 0.02, 0.002);
@@ -2390,7 +3093,7 @@ function renderBorrowChart(path, basePoints, liq) {
     y2 = {
       position: "right", min: 0, max: 100,
       grid: { drawOnChartArea: false },
-      ticks: { color: "rgba(240,136,62,0.8)", callback: (v) => v + "%" },
+      ticks: { color: C.orange, callback: (v) => v + "%" },
     };
     tooltipLabel = (c) => `${c.dataset.label}: ${fmtPct(c.parsed.y / 100, 3)}`;
   }
@@ -2401,14 +3104,14 @@ function renderBorrowChart(path, basePoints, liq) {
     data: { datasets },
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
-      interaction: { mode: "index", intersect: false },
+      interaction: { mode: "sample", intersect: false },
       plugins: {
         legend: {
-          labels: { color: "#8b949e", usePointStyle: true, boxWidth: 24, boxHeight: 8, padding: 16, filter: (item, data) => data.datasets[item.datasetIndex].data.length > 0 },
+          labels: { color: C.muted, usePointStyle: true, boxWidth: 24, boxHeight: 8, padding: 16, filter: (item, data) => data.datasets[item.datasetIndex].data.length > 0 },
         },
         tooltip: {
-          backgroundColor: "#1c2128", borderColor: "#30363d", borderWidth: 1,
-          titleColor: "#e6edf3", bodyColor: "#c9d1d9", footerColor: "#8b949e",
+          backgroundColor: C.surface, borderColor: C.axis, borderWidth: 1,
+          titleColor: C.text, bodyColor: C.text2, footerColor: C.muted,
           padding: 10, boxPadding: 4, usePointStyle: true,
           callbacks: {
             title: (items) => `Day ${items[0].parsed.x.toFixed(2).replace(/\.?0+$/, "")}`,
@@ -2424,12 +3127,548 @@ function renderBorrowChart(path, basePoints, liq) {
       scales: {
         x: {
           type: "linear", min: 0, max: bHorizon,
-          grid: { color: "#21262d" }, border: { color: "#30363d" },
-          ticks: { color: "#8b949e", maxTicksLimit: 10, includeBounds: false, callback: (v) => `Day ${v}` },
+          grid: { color: C.grid }, border: { color: C.axis },
+          ticks: { color: C.muted, maxTicksLimit: 10, includeBounds: false, callback: (v) => `Day ${v}` },
         },
-        y: { grid: { color: "#21262d" }, grace: "5%", ...yRange, ticks: { color: "#8b949e", callback: yTicks } },
+        y: { grid: { color: C.grid }, grace: "5%", ...yRange, ticks: { color: C.muted, callback: yTicks } },
         ...(y2 ? { y2 } : {}),
       },
+    },
+  });
+}
+
+// ── Loop Calculator ─────────────────────────────────────────────────
+// Manual parameters with fixed rates: nothing in this tab is fetched.
+
+// [input id, URL key, default]. Defaults are an illustrative example, meant to be overwritten.
+const LOOP_FIELDS = [
+  ["l-cap", "lcap", "10000"], ["l-lev", "llev", "5"], ["l-lltv", "llltv", "94.5"],
+  ["l-r", "lr", "2.5"], ["l-rw", "lrw", ""], ["l-y", "ly", "3"], ["l-sw", "lsw", "0.05"],
+];
+const LLTV_CHOICES = [77, 86, 91.5, 94.5, 96.5];
+const LOOP_HF_CHIPS = [1.5, 1.25, 1.1, 1.05];
+const LOOP_LEVERAGES = [1.5, 2, 3, 4, 5, 7.5, 10, 15, 20, 25, 30];
+const LOOP_RATE_STEPS = [-2, -1, 0, 1, 2, 5]; // borrow APY columns, percentage points from yours
+const LOOP_VIEWS = [["sweep", "Net APY vs leverage"], ["time", "Value over time"]];
+const LOOP_HORIZONS = [[30, "30d"], [90, "90d"], [180, "180d"], [365, "1y"], [730, "2y"]];
+
+let lView = "sweep";
+let lHorizon = 365;
+let lChart = null;
+let lReady = false;
+let lRerunTimer = null;
+
+function initLoopTab() {
+  lReady = true;
+  const params = new URLSearchParams(location.search);
+  const values = Object.fromEntries(LOOP_FIELDS.map(([id, k, def]) => [id, params.has(k) ? params.get(k) : def]));
+  renderLoopInputs(values);
+  renderLoopControls();
+  lRerun();
+}
+
+// Number input with a range check; out-of-range or unparseable values are flagged and fall back to def.
+function readField(id, { def = null, min = -Infinity, max = Infinity, gt = false } = {}) {
+  const el = document.getElementById(id);
+  const v = parseNum(el.value);
+  if (v === null) { el.classList.remove("invalid"); return def; }
+  const ok = Number.isFinite(v) && (gt ? v > min : v >= min) && v <= max;
+  el.classList.toggle("invalid", !ok);
+  return ok ? v : def;
+}
+
+const fmtLev = (L) => (Number.isFinite(L) ? `${fmtNum(L, fixed(L < 10 ? 2 : 1))}×` : "∞");
+
+function renderLoopInputs(v) {
+  const input = (id, opts = {}) => unitInput(id, { value: v[id] ?? "", ...opts });
+  const field = (id, label, hint = "", opts = {}) => fieldHtml(id, label, hint, { value: v[id] ?? "", ...opts });
+  const lltvChips = `<div class="chips" id="l-lltv-chips" role="group" aria-label="LLTV presets">${LLTV_CHOICES.map((x) =>
+    `<button type="button" class="chip" data-lltv="${x}" aria-pressed="false" title="Set LLTV to ${x}%">${fmtNum(x, { maximumFractionDigits: 1 })}</button>`).join("")}</div>`;
+
+  document.getElementById("l-config").innerHTML = `
+    <div>
+      <div class="group-title">Collateral</div>
+      <div class="field-row">
+        ${field("l-y", "Target APR", "", { unit: "%" })}
+        ${field("l-sw", "Swap cost", "slippage + fees, per swap", { unit: "%" })}
+      </div>
+    </div>
+    <div>
+      <div class="group-title">Market</div>
+      <div class="field-row-3">
+        ${field("l-lltv", "LLTV", "", { placeholder: "e.g. 86", unit: "%", after: lltvChips })}
+        ${field("l-r", "Borrow rate", "", { unit: "% APY" })}
+        ${field("l-rw", "Incentives", "optional, paid on your borrow", { unit: "% APR" })}
+      </div>
+    </div>`;
+
+  document.getElementById("l-bar").innerHTML = `
+    ${field("l-cap", "Starting capital", "any unit, e.g. dollars")}
+    <div class="field">
+      <div class="range-head">
+        <label for="l-lev">Leverage</label>
+        ${ZONE_LEGEND}
+      </div>
+      <div class="range-control">
+        <div class="range-track">
+          <input type="range" class="risk-range" id="l-lev-range" min="1" max="10" step="0.01" aria-label="Leverage">
+          <div class="range-scale"><span>1×</span><span id="l-lev-max"></span></div>
+        </div>
+        ${input("l-lev", { placeholder: "1", unit: "×", cls: "range-input" })}
+      </div>
+      <div class="chips" id="l-lev-chips" role="group" aria-label="Leverage at a target health factor"></div>
+      <div class="hint" id="l-lev-hint"></div>
+    </div>
+    <div class="field horizon-field">
+      <span class="field-label" id="l-horizon-label">Holding period</span>
+      <div class="seg" id="l-horizon-seg" role="group" aria-labelledby="l-horizon-label"></div>
+      <div class="hint">swap costs are spread over it</div>
+    </div>`;
+
+  // Typing reruns after a short pause; dragging the slider reruns at most every ~16 ms (a timer, so it also
+  // runs where animation frames are paused).
+  let slidePending = false;
+  const tab = document.getElementById("tab-loop");
+  tab.addEventListener("input", (e) => {
+    if (!e.target.closest("#l-config, #l-bar")) return;
+    if (e.target.id === "l-lev-range") {
+      document.getElementById("l-lev").value = e.target.value;
+      if (!slidePending) {
+        slidePending = true;
+        setTimeout(() => { slidePending = false; lRerun(); }, 16);
+      }
+      return;
+    }
+    clearTimeout(lRerunTimer);
+    lRerunTimer = setTimeout(lRerun, 80);
+  });
+  tab.addEventListener("click", (e) => {
+    const chip = e.target.closest("#l-config .chip, #l-bar .chip");
+    if (!chip) return;
+    if (chip.dataset.lltv) document.getElementById("l-lltv").value = chip.dataset.lltv;
+    if (chip.dataset.lev) document.getElementById("l-lev").value = chip.dataset.lev;
+    lRerun();
+  });
+}
+
+function renderLoopControls() {
+  segButtons("l-view-seg", LOOP_VIEWS, lView, (k) => { lView = k; lRerun(); });
+  segButtons("l-horizon-seg", LOOP_HORIZONS, lHorizon, (k) => { lHorizon = Number(k); lRerun(); });
+}
+
+function syncLoopUrl() {
+  const url = new URL(location.href);
+  for (const [id, k, def] of LOOP_FIELDS) {
+    const v = document.getElementById(id).value.trim();
+    if (v === def) url.searchParams.delete(k); else url.searchParams.set(k, v);
+  }
+  history.replaceState(null, "", url);
+}
+
+// ── Loop math (fixed rates) ──
+
+// End state of a loop from `cap` to leverage L, all as values in the capital's unit. The collateral price drops out of
+// every ratio, so it isn't an input: liquidation is expressed as the fall in collateral price, relative to the loan token.
+function loopPosition({ cap, L, swap, lltv }) {
+  const coll = L * cap;
+  const debt = (L - 1) * cap / (1 - swap);
+  return {
+    coll, debt,
+    equity: coll - debt,
+    ltv: coll > 0 ? debt / coll : 0,
+    hf: debt > 0 ? coll * lltv / debt : Infinity,
+    liqDrop: debt > 0 ? 1 - debt / (coll * lltv) : null, // price fall to liquidation; negative means already past it
+  };
+}
+
+// What one unit of starting capital is worth after `days` if you then close the position: sell enough collateral
+// to repay the debt (paying the swap cost again), plus incentives earned. Entry and exit costs are both in it.
+// `apy` annualizes that over the holding period. Scale-free: depends on leverage, not on the capital.
+function loopReturn({ L, swap, y, r, rw }, days) {
+  const t = days / 365;
+  const debt0 = (L - 1) / (1 - swap);
+  const coll = L * (1 + y) ** t;
+  const debt = debt0 * (1 + r) ** t;
+  const lr = Math.log1p(r);
+  const rewards = debt0 * rw * (lr > 1e-12 ? ((1 + r) ** t - 1) / lr : t); // ∫ debt(τ) · rw dτ
+  const closed = coll - debt / (1 - swap) + rewards;
+  return { closed, debt, apy: closed > 0 ? closed ** (1 / t) - 1 : -1 };
+}
+
+// Borrow APY at which the after-cost return over `days` equals `target` (it falls as the rate rises). null if even a
+// 0% borrow rate can't reach it.
+function loopRateFor(P, days, target) {
+  const f = (r) => loopReturn({ ...P, r }, days).apy - target;
+  if (f(0) < 0) return null;
+  let lo = 0, hi = 1;
+  while (f(hi) > 0 && hi < 1e3) hi *= 2;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (f(mid) > 0) lo = mid; else hi = mid;
+  }
+  return lo;
+}
+
+// First day (within 10 years) on which closing the loop is worth at least as much as just holding. null if never.
+function loopCatchUpDay(P) {
+  for (let d = 0; d <= 3650; d++) {
+    if (loopReturn(P, d).closed >= (1 + P.y) ** (d / 365) - 1e-12) return d;
+  }
+  return null;
+}
+
+const loopMaxLeverage = (lltv, swap) => 1 / (1 - lltv * (1 - swap));
+const loopLeverageAtHf = (hf, lltv, swap) => hf / (hf - lltv * (1 - swap));
+
+// Equity, holding value and health factor over time. Fixed APYs compound continuously in the year fraction.
+function loopProjection(pos, { cap, y, r, rw, lltv, swap }, days) {
+  const n = Math.min(days, 240);
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const day = days * i / n, t = day / 365;
+    const coll = pos.coll * (1 + y) ** t;
+    const debt = pos.debt * (1 + r) ** t;
+    const lr = Math.log1p(r);
+    const rewards = pos.debt * rw * (lr > 1e-12 ? ((1 + r) ** t - 1) / lr : t); // ∫ debt(τ) · rw dτ
+    out.push({
+      day, coll, debt, rewards,
+      equity: coll - debt + rewards,
+      closed: coll - debt / (1 - swap) + rewards, // after the exit swap
+      hold: cap * (1 + y) ** t,
+      hf: debt > 0 ? coll * lltv / debt : Infinity,
+    });
+  }
+  return out;
+}
+
+// Years until interest alone (constant price) takes the health factor to 1.
+function loopInterestLiquidation(hf0, y, r) {
+  if (!Number.isFinite(hf0)) return { kind: "none" };
+  if (hf0 < 1) return { kind: "now" };
+  const drift = Math.log1p(r) - Math.log1p(y); // d ln(1/HF) / year
+  if (drift <= 0) return { kind: "never" };
+  return { kind: "at", years: Math.log(hf0) / drift };
+}
+
+// Day interest alone takes the health factor to 1, or null if it never does (or there's no debt).
+function loopLiqDay(hf0, y, r) {
+  const liq = loopInterestLiquidation(hf0, y, r);
+  return liq.kind === "now" ? 0 : liq.kind === "at" ? liq.years * 365 : null;
+}
+
+// Manual looping: each round borrows up to the target LTV on the collateral held, swaps it and deposits it.
+function loopRounds({ cap, L, swap }) {
+  const target = L * cap;
+  const ltv = (L - 1) / (L * (1 - swap));
+  const rows = [];
+  let coll = cap, debt = 0;
+  for (let i = 1; i <= 500 && coll < target * 0.99; i++) {
+    const borrow = Math.min(coll * ltv - debt, (target - coll) / (1 - swap));
+    if (!(borrow > 0)) break;
+    const got = borrow * (1 - swap);
+    debt += borrow;
+    coll += got;
+    rows.push({ round: i, borrow, got, coll, debt });
+  }
+  return { rows, ltv };
+}
+
+// ── Loop rendering ──
+
+function lRerun() {
+  clearTimeout(lRerunTimer);
+  if (!lReady) return;
+  const cap = readField("l-cap", { def: 0, min: 0 });
+  const lltvPct = readField("l-lltv", { def: null, min: 0, max: 99.99, gt: true });
+  const swap = readField("l-sw", { def: 0, min: 0, max: 50 }) / 100;
+  const apr = readField("l-y", { def: 0, min: -99 }) / 100;
+  const y = Math.expm1(apr); // the target's APR compounds (e.g. through an exchange rate), so the math uses its APY
+  document.getElementById("l-y-hint").textContent = `collateral yield · ${fmtPct(y)} APY`;
+  const r = readField("l-r", { def: 0, min: 0 }) / 100;
+  const rw = readField("l-rw", { def: 0, min: 0 }) / 100;
+  const L = readField("l-lev", { def: 1, min: 1 });
+
+  syncLoopUrl();
+
+  const warnings = [];
+  if (lltvPct == null) {
+    // Nothing below can be computed without an LLTV, so clear it rather than leave the last results up.
+    renderWarningList("l-warnings", ["Enter an LLTV between 0 and 100%."]);
+    for (const id of ["l-hero", "l-cards", "l-details", "l-lev-chips", "l-sens-legend"]) document.getElementById(id).innerHTML = "";
+    for (const id of ["l-lev-hint", "l-lev-max", "l-sens-sub", "l-rounds-sub"]) document.getElementById(id).textContent = "";
+    for (const t of ["#l-sens-table", "#l-rounds-table"]) document.querySelector(`${t} thead`).innerHTML = document.querySelector(`${t} tbody`).innerHTML = "";
+    syncChips("#l-lltv-chips .chip", () => false);
+    if (lChart) { lChart.destroy(); lChart = null; }
+    return;
+  }
+  const lltv = lltvPct / 100;
+  const P = { cap: cap > 0 ? cap : 1, L, swap, lltv, y, r, rw };
+  const hasCap = cap > 0;
+  const pos = loopPosition(P);
+  const Lmax = loopMaxLeverage(lltv, swap);
+  const ret = loopReturn(P, lHorizon);
+  const hLabel = LOOP_HORIZONS.find(([d]) => d === lHorizon)?.[1] || `${lHorizon}d`;
+  const amt = (x) => (hasCap ? fmtAmt(x) : "—");
+
+  // Presets: mark the one matching the current input.
+  syncChips("#l-lltv-chips .chip", (c) => Math.abs(Number(c.dataset.lltv) - lltvPct) < 1e-9);
+  // Leverage chips: the leverage that lands on each health factor. Rebuilt each run, so put focus back on the same chip.
+  const levChips = document.getElementById("l-lev-chips");
+  const focusedChip = [...levChips.children].indexOf(document.activeElement);
+  levChips.innerHTML = `<span class="chips-label">Target health factor</span>` +
+    LOOP_HF_CHIPS.map((h) => {
+      const lev = Math.floor(loopLeverageAtHf(h, lltv, swap) * 100) / 100;
+      const on = Math.abs(lev - L) < 0.005;
+      return `<button type="button" class="chip${on ? " active" : ""}" data-lev="${lev}" aria-pressed="${on}" title="Set leverage to ${fmtLev(lev)}, a health factor of ${h}">${h} → ${fmtLev(lev)}</button>`;
+    }).join("");
+  if (focusedChip >= 0) levChips.children[focusedChip]?.focus();
+  document.getElementById("l-lev-hint").textContent = `LTV ${fmtPct(pos.ltv, 1)} of ${fmtPct(lltv, 1)} LLTV`;
+
+  // Slider: its track is coloured by the health-factor band (same bands as elsewhere) at each leverage.
+  const range = document.getElementById("l-lev-range");
+  const top = Math.floor(Lmax * 0.995 * 100) / 100;
+  range.max = String(top);
+  if (document.activeElement !== range) range.value = String(Math.min(L, top));
+  setRiskTrack(range, (h) => (loopLeverageAtHf(h, lltv, swap) - 1) / (top - 1) * 100);
+  range.setAttribute("aria-valuetext", `${fmtLev(L)}, health factor ${fmtHf(pos.hf)}`);
+  document.getElementById("l-lev-max").textContent = `max ${fmtLev(Lmax)}`;
+
+  if (L >= Lmax) warnings.push(`${fmtLev(L)} is at or above the max of ${fmtLev(Lmax)} for a ${fmtPct(lltv, 1)} LLTV${swap ? " after swap costs" : ""}: the position would be liquidatable, so the borrow reverts.`);
+  // Incentives lower the cost but not the debt, so drift toward liquidation (the "Liquidated from interest" card) uses r alone.
+  if (r - rw > y && L > 1) warnings.push(`The borrow rate net of incentives (${fmtPct(r - rw)}) is above the collateral yield (${fmtPct(y)} APY), so each extra turn of leverage lowers your APY.`);
+  else if (swap > 0 && L > 1 && L < Lmax && ret.apy < y) {
+    const day = loopCatchUpDay(P);
+    warnings.push(`Over ${hLabel}, swap costs in and out outweigh the extra yield, so the loop returns less than just holding` +
+      (day != null ? `. It catches up after ${fmtDuration(day)}.` : ` at any horizon within 10 years.`));
+  }
+  // Every return below assumes the position lasts the whole holding period. Interest can liquidate it first.
+  const liqDay = L > 1 && L < Lmax ? loopLiqDay(pos.hf, y, r) : null;
+  const liqEarly = liqDay != null && liqDay < lHorizon;
+  if (liqEarly) warnings.push(`At these rates, interest alone takes the health factor to 1 in ${fmtDuration(liqDay)}, before the ${hLabel} holding period ends. ` +
+    `The returns shown assume the position lasts; without adding collateral or repaying, it would be liquidated first.`);
+  renderWarningList("l-warnings", warnings);
+
+  const proj = loopProjection(pos, P, lHorizon);
+  renderLoopCards({ P, pos, ret, hLabel, Lmax, proj, amt, hasCap, liqDay: liqEarly ? liqDay : null });
+  renderLoopSensitivity(P, Lmax, hLabel);
+  renderLoopRounds(P, Lmax, amt);
+  renderLoopChart(P, pos, Lmax, proj);
+}
+
+function renderLoopCards({ P, pos, ret, hLabel, Lmax, proj, amt, hasCap, liqDay }) {
+  const { L, y, r, swap, lltv } = P;
+  const H = lHorizon, end = proj[proj.length - 1];
+  const tone = (x) => (!(x >= 0) ? "hf-liq" : x > y + 1e-12 ? "hf-safe" : "hf-caution");
+  const signed = (x) => `${x >= 0 ? "+" : ""}${fmtAmt(x)}`;
+
+  // Hero: the one number that answers "is this worth it?".
+  const net = ret.apy, gross = loopReturn({ ...P, swap: 0 }, H).apy;
+  const edge = net - y;
+  // Liquidated before the end: the APY is only what it would be if the position lasted, so it isn't shown as a gain.
+  const early = liqDay != null;
+  renderHero("l-hero", {
+    label: `Net APY if held ${hLabel}`,
+    value: fmtPct(net), cls: early ? "hf-liq" : tone(net),
+    pills: [
+      early ? { text: `liquidated ~day ${Math.floor(liqDay)}`, cls: "hf-liq" }
+        : L > 1 && { text: `${fmtBps(edge)} vs holding`, cls: edge > 1e-12 ? "hf-safe" : net >= 0 ? "hf-caution" : "hf-liq" },
+    ],
+    sub: (early ? `<b>Only if the position lasts.</b> Interest alone liquidates it in ${escapeHtml(fmtDuration(liqDay))}. ` : "") +
+      (L <= 1 ? "No leverage, so the same as holding." :
+        (swap > 0 ? `After swap costs in and out (<b>${escapeHtml(fmtPct(gross))}</b> without them).` : "No swap costs set.") +
+        ` Just holding earns ${escapeHtml(fmtPct(y))}.`),
+  });
+
+  // Key stats.
+  // Rates are only worth quoting up to the one at which interest liquidates the position before the end of the
+  // holding period: ln(HF) = (ln(1 + r) − ln(1 + y)) · H/365 there.
+  const rLiq = L > 1 && Number.isFinite(pos.hf) && pos.hf >= 1 ? (1 + y) * pos.hf ** (365 / H) - 1 : Infinity;
+  const capAt = (x) => (x == null ? null : Math.min(x, rLiq));
+  const breakEvenRaw = L > 1 ? loopRateFor(P, H, y) : null;
+  const breakEven = capAt(breakEvenRaw);
+  const lossAt = capAt(L > 1 ? loopRateFor(P, H, 0) : null);
+  const liqCapped = breakEvenRaw != null && rLiq < breakEvenRaw;
+  const gain = end.closed - P.cap, holdGain = end.hold - proj[0].hold;
+  renderCardList("l-cards", [
+    {
+      label: "Health factor",
+      value: fmtHf(pos.hf), cls: Number.isFinite(pos.hf) ? hfClass(pos.hf) : "",
+      sub: hfStatus(pos.hf),
+    },
+    {
+      label: "Liquidation at",
+      value: pos.liqDrop == null ? "—" : pos.liqDrop > 0 ? `−${fmtPct(pos.liqDrop, 1)}` : "Now",
+      cls: pos.liqDrop == null ? "" : hfClass(pos.hf),
+      sub: pos.liqDrop == null ? "no debt" : "collateral price vs the loan token",
+    },
+    {
+      label: `Value after ${hLabel}`,
+      value: amt(end.closed), cls: gain >= 0 && !early ? "" : "hf-liq",
+      sub: early ? `if it lasts · liquidated ~day ${Math.floor(liqDay)}` : hasCap ? `${signed(gain)} · holding ${signed(holdGain)}` : `${fmtPct(end.closed - 1)} · holding ${fmtPct(end.hold / proj[0].hold - 1)}`,
+    },
+    {
+      label: "Break-even borrow APY",
+      value: L <= 1 ? "—" : breakEven == null ? "None" : fmtPct(breakEven),
+      cls: L <= 1 ? "" : breakEven != null && r < breakEven ? "hf-safe" : lossAt != null && r <= lossAt ? "hf-caution" : "hf-liq",
+      sub: L <= 1 ? "no borrow at 1×" : breakEven == null ? "can't beat holding at any rate"
+        : `you pay ${fmtPct(r)} · ${fmtBps(breakEven - r)}${liqCapped ? ` · above it, interest liquidates you within ${hLabel}` : ""}`,
+    },
+  ]);
+
+  // Details: everything else, as label/value rows.
+  const costIn = pos.debt * swap, costOut = end.debt * swap / (1 - swap); // exit: repaying D sells D ÷ (1 − s) of collateral
+  const catchUp = swap > 0 && L > 1 ? loopCatchUpDay(P) : null;
+  const liq = loopInterestLiquidation(pos.hf, y, r);
+  const rows = [
+    ["Position", hasCap ? `${amt(pos.coll)} collateral · ${amt(pos.debt)} debt` : `${fmtLev(L)} collateral · ${fmtLev(pos.debt)} debt`],
+    ["Max leverage", `${fmtLev(Lmax)} · penalty ${fmtPct(liquidationIncentive(lltv) - 1, 2)}`],
+    ["Loses money above", L <= 1 ? "—" : lossAt == null ? "any borrow APY" : `${fmtPct(lossAt)} borrow APY${lossAt === rLiq ? " (liquidated)" : ""}`, L > 1 && (lossAt == null || r > lossAt) ? "hf-liq" : ""],
+    ["Swap costs, in + out", swap === 0 || L <= 1 ? "none"
+      : `${hasCap ? `${fmtAmt(costIn + costOut)} · ` : ""}${fmtPct((costIn + costOut) / P.cap, 2)} of capital`],
+    ["Beats holding after", swap === 0 || L <= 1 ? (L > 1 && r - P.rw < y ? "day one" : "—")
+      : catchUp == null ? "never, at these rates" : fmtDuration(catchUp), swap > 0 && L > 1 && catchUp == null ? "hf-liq" : ""],
+    ["Liquidated by interest alone",
+      liq.kind === "now" ? "now" : liq.kind === "at" ? `in ${fmtDuration(liq.years * 365)}` : liq.kind === "never" ? "never · yield keeps up" : "—",
+      liq.kind === "now" ? "hf-liq" : liq.kind === "at" ? (liq.years < 0.5 ? "hf-liq" : liq.years < 2 ? "hf-risk" : "") : ""],
+  ];
+  renderKv("l-details", rows);
+}
+
+function renderLoopSensitivity(P, Lmax, hLabel) {
+  const { L, y, r } = P;
+  const rates = [...new Set(LOOP_RATE_STEPS.map((d) => Math.max(0, r + d / 100)).map((x) => Math.round(x * 1e6) / 1e6))].sort((a, b) => a - b);
+  const levs = [...new Set([...LOOP_LEVERAGES, L].map((x) => Math.round(x * 100) / 100))]
+    .filter((x) => x >= 1 && x < Lmax)
+    .sort((a, b) => a - b);
+  document.getElementById("l-sens-sub").textContent = `If held ${hLabel}, after swapping in and out. Your position is outlined.`;
+  document.getElementById("l-sens-legend").innerHTML = legendHtml([
+    ["var(--zone-safe)", `Beats holding (${fmtPct(y)})`], ["var(--zone-caution)", "Positive, below holding"], ["var(--danger)", "Loses money, or liquidated by interest first"],
+  ]);
+  document.querySelector("#l-sens-table thead").innerHTML = `<tr><th>Leverage</th>${rates.map((x) =>
+    `<th class="${Math.abs(x - r) < 1e-9 ? "cur" : ""}">Borrow ${fmtPct(x)}</th>`).join("")}<th>Health factor</th></tr>`;
+  document.querySelector("#l-sens-table tbody").innerHTML = levs.map((lev) => {
+    const cur = Math.abs(lev - L) < 0.005;
+    const hf = loopPosition({ ...P, L: lev }).hf;
+    return `<tr class="${cur ? "cur" : ""}"><td>${fmtLev(lev)}${cur ? " (yours)" : ""}</td>${rates.map((x) => {
+      const n = loopReturn({ ...P, L: lev, r: x }, lHorizon).apy;
+      const ld = loopLiqDay(hf, y, x);
+      const early = ld != null && ld < lHorizon;
+      const t = early || !(n >= 0) ? "liq" : n > y + 1e-12 ? "safe" : "caution";
+      const col = Math.abs(x - r) < 1e-9;
+      return `<td class="hf-${t} hm-${t}${col ? " cur-col" : ""}${col && cur ? " you" : ""}"` +
+        `${early ? ` title="Interest alone liquidates it around day ${Math.floor(ld)}"` : ""}>${early ? "Liquidated" : fmtPct(n)}</td>`;
+    }).join("")}<td class="${hfClass(hf)}">${fmtHf(hf)}</td></tr>`;
+  }).join("");
+}
+
+function renderLoopRounds(P, Lmax, amt) {
+  const sub = document.getElementById("l-rounds-sub");
+  const thead = document.querySelector("#l-rounds-table thead");
+  const tbody = document.querySelector("#l-rounds-table tbody");
+  if (P.L <= 1 || P.L >= Lmax) {
+    sub.textContent = P.L <= 1 ? "At 1× there's nothing to loop." : "This leverage is past the max, so it can't be reached.";
+    thead.innerHTML = tbody.innerHTML = "";
+    return;
+  }
+  const { rows, ltv } = loopRounds(P);
+  const n = rows.length;
+  const reached = n ? rows[n - 1].coll / (P.L * P.cap) : 0;
+  sub.textContent = `Each round: borrow up to a ${fmtPct(ltv, 1)} LTV, swap it into collateral, deposit it. ` +
+    (reached >= 0.99 - 1e-9
+      ? `Reaching 99% of ${fmtLev(P.L)} takes ${n} round${n === 1 ? "" : "s"} (about ${n * 3} transactions)`
+      : `${n} rounds (about ${n * 3} transactions) only reach ${fmtPct(reached, 1)} of ${fmtLev(P.L)}`) +
+    `; a flash loan does it in one, at the same swap cost.`;
+  thead.innerHTML = `<tr><th>Round</th><th>Borrow</th><th>Collateral added</th>
+    <th>Total collateral</th><th>Total debt</th><th>Leverage</th><th>Health factor</th></tr>`;
+  const row = (x, cls = "") => {
+    const hf = x.coll * P.lltv / x.debt;
+    return `<tr class="${cls}"><td>${x.round}</td><td>${amt(x.borrow)}</td><td>${amt(x.got)}</td><td>${amt(x.coll)}</td>
+      <td>${amt(x.debt)}</td><td>${fmtLev(x.coll / P.cap)}</td><td class="${hfClass(hf)}">${fmtHf(hf)}</td></tr>`;
+  };
+  const head = n > 10 ? rows.slice(0, 8) : rows;
+  tbody.innerHTML = head.map((x) => row(x)).join("") +
+    (n > 10 ? `<tr class="gap"><td colspan="7">… rounds ${9}–${n - 1} …</td></tr>${row(rows[n - 1], "cur")}` : "");
+}
+
+function themedLineChart(canvasId, datasets, { x, y, y2, tooltip }) {
+  const tick = { color: C.muted };
+  return new Chart(document.getElementById(canvasId).getContext("2d"), {
+    type: "line",
+    data: { datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      interaction: { mode: "sample", intersect: false },
+      plugins: {
+        legend: {
+          labels: { color: C.muted, usePointStyle: true, boxWidth: 24, boxHeight: 8, padding: 16, filter: (item, data) => data.datasets[item.datasetIndex].data.length > 0 },
+        },
+        tooltip: {
+          backgroundColor: C.surface, borderColor: C.axis, borderWidth: 1,
+          titleColor: C.text, bodyColor: C.text2, footerColor: C.muted,
+          padding: 10, boxPadding: 4, usePointStyle: true, callbacks: tooltip,
+        },
+      },
+      scales: {
+        x: { type: "linear", grid: { color: C.grid }, border: { color: C.axis }, ...x, ticks: { ...tick, maxTicksLimit: 10, includeBounds: false, ...x.ticks } },
+        y: { grid: { color: C.grid }, grace: "5%", ...y, ticks: { ...tick, ...y.ticks } },
+        ...(y2 ? { y2: { position: "right", grid: { drawOnChartArea: false }, ...y2, ticks: { color: C.green, ...y2.ticks } } } : {}),
+      },
+    },
+  });
+}
+
+function renderLoopChart(P, pos, Lmax, proj) {
+  const line = (label, data, color, extra = {}) => ({
+    label, data, yAxisID: "y", borderColor: color, fill: false, tension: 0.2,
+    pointRadius: 0, borderWidth: 2, pointStyle: "line", ...extra,
+  });
+  const hfLine = (data) => line("Health factor", data, "rgba(63,185,80,0.8)", { yAxisID: "y2", borderWidth: 1.5, borderDash: [4, 3] });
+  if (lChart) lChart.destroy();
+
+  if (lView === "sweep") {
+    const top = Math.min(Lmax * 0.995, 100);
+    const xs = [...new Set([...Array.from({ length: 121 }, (_, i) => 1 + (top - 1) * i / 120), P.L].filter((x) => x <= top))].sort((a, b) => a - b);
+    // Leverages that interest liquidates before the holding period ends have no return to show: the line stops there.
+    const lasts = (L) => { const d = loopLiqDay(loopPosition({ ...P, L }).hf, P.y, P.r); return d == null || d >= lHorizon; };
+    const apy = (L, swap = P.swap) => (lasts(L) ? loopReturn({ ...P, L, swap }, lHorizon).apy * 100 : null);
+    const net = xs.map((L) => ({ x: L, y: apy(L) }));
+    const gross = P.swap > 0 ? xs.map((L) => ({ x: L, y: apy(L, 0) })) : [];
+    const hold = xs.map((L) => ({ x: L, y: P.y * 100 }));
+    const hf = xs.map((L) => ({ x: L, y: Math.min(loopPosition({ ...P, L }).hf, 10) }));
+    const yours = P.L < top && lasts(P.L) ? [{ x: P.L, y: apy(P.L) }] : [];
+    lChart = themedLineChart("loop-chart", [
+      line("Net APY, after swap costs", net, C.accent, { fill: true, backgroundColor: "rgba(31,111,235,0.1)", tension: 0 }),
+      line("Without swap costs", gross, "rgba(31,111,235,0.6)", { borderDash: [2, 3], borderWidth: 1.5, tension: 0 }),
+      line("Just holding", hold, C.muted, { borderDash: [6, 4], borderWidth: 1.5 }),
+      hfLine(hf),
+      { label: `Your leverage (${fmtLev(P.L)})`, data: yours, yAxisID: "y", marker: true, showLine: false, pointRadius: 6, pointHoverRadius: 8, pointBorderWidth: 2, borderColor: C.surface, backgroundColor: C.accent },
+    ], {
+      x: { min: 1, max: top, ticks: { callback: (v) => `${fmtNum(v, { maximumFractionDigits: 1 })}×` } },
+      y: { ...minSpanRange([...net, ...gross, ...hold].map((p) => p.y).filter((v) => v != null), 0.5, 0.01), ticks: { callback: fmtAxisPct } },
+      y2: { min: 1, max: 3, ticks: { callback: (v) => `HF ${fmtNum(v, fixed(1))}` } },
+      tooltip: {
+        title: (items) => `${fmtLev(items[0].parsed.x)} leverage`,
+        label: (c) => c.dataset.yAxisID === "y2" ? `Health factor: ${c.parsed.y >= 10 ? ">10" : fmtHf(c.parsed.y)}` : `${c.dataset.label}: ${fmtPct(c.parsed.y / 100)}`,
+      },
+    });
+    return;
+  }
+
+  const eq = proj.map((p) => ({ x: p.day, y: p.closed }));
+  const hold = proj.map((p) => ({ x: p.day, y: p.hold }));
+  const hf = pos.debt > 0 ? proj.map((p) => ({ x: p.day, y: p.hf })) : [];
+  const hfs = hf.map((p) => p.y);
+  lChart = themedLineChart("loop-chart", [
+    line("Looped, if closed (after swap costs)", eq, C.accent, { fill: true, backgroundColor: "rgba(31,111,235,0.1)" }),
+    line("Just holding", hold, C.muted, { borderDash: [6, 4], borderWidth: 1.5 }),
+    hfLine(hf),
+  ], {
+    x: { min: 0, max: lHorizon, ticks: { callback: (v) => `Day ${v}` } },
+    y: { ...minSpanRange([...eq, ...hold].map((p) => p.y), 0, 0.002), ticks: { callback: fmtAxisNum } },
+    y2: hfs.length ? { suggestedMin: Math.min(1, ...hfs), suggestedMax: Math.max(...hfs) * 1.02, ticks: { callback: (v) => `HF ${fmtNum(v, fixed(2))}` } } : null,
+    tooltip: {
+      title: (items) => `Day ${fmtNum(items[0].parsed.x, { maximumFractionDigits: 1 })}`,
+      label: (c) => c.dataset.yAxisID === "y2" ? `Health factor: ${fmtHf(c.parsed.y)}` : `${c.dataset.label}: ${fmtAmt(c.parsed.y)}`,
     },
   });
 }
@@ -2474,8 +3713,8 @@ function renderBorrowChart(path, basePoints, liq) {
   bSelect.innerHTML = options;
   setChain(bSelect, picked || Number(params.get("bchain")) || chainId);
 
-  ratesLoad = loadTarget();
-  if (params.get("tab") === "borrow") activateTab("borrow");
+  resolveRatesLoad(loadTarget());
+  if (["borrow", "loop"].includes(params.get("tab"))) activateTab(params.get("tab"));
 })();
   </script>
 </body>
