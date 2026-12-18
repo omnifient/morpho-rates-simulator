@@ -312,7 +312,7 @@
     .loop-config > div + div { border-left: 1px solid var(--border); padding-left: 28px; margin-left: 28px; }
     .loop-config .group-title { margin-top: 0; padding-top: 0; border-top: none; }
     .loop-config .field, .lev-bar .field { margin-bottom: 0; }
-    .field-row-3 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+    .market-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 12px; }
     #tab-loop .field-row { gap: 12px; }
 
     /* Input with a unit inside it (e.g. "%", "×") */
@@ -395,8 +395,7 @@
       .loop-chart .chart-container { height: 320px; }
     }
     @media (max-width: 640px) {
-      .field-row-3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-      .field-row-3 > :first-child { grid-column: 1 / -1; }
+      .market-fields > :first-child { grid-column: 1 / -1; }
       .hero-value { font-size: 2rem; }
       :is(.loop-cards, .key-cards) .card-value { font-size: 1.15rem; }
       .key-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -655,6 +654,7 @@
         <li>Collateral yield is assumed to show up in the collateral's value (for example an exchange-rate oracle for a liquid staking token), so it also lifts the health factor. If the oracle doesn't track it, the health factor falls faster than shown.</li>
         <li>When the borrow APY is above the collateral yield, debt outgrows collateral and the position drifts toward liquidation even at a constant price. "Liquidated by interest alone" shows when. If that comes before the end of the holding period, the net APY is only what the position would earn if it lasted: it's shown in red with the day, and the table marks those cells "Liquidated".</li>
         <li>Swap cost is paid on the amount swapped in, whether you loop manually or with a flash loan, and again when unwinding: repaying the debt means selling collateral worth debt ÷ (1 − swap cost). Both are counted. The health factor and liquidation figures are for the open position, so they don't include the exit cost.</li>
+        <li>Liquidity needed is the whole debt, (leverage − 1) × capital ÷ (1 − swap cost): the market must have that much unborrowed supply, or the borrow reverts. A flash loan doesn't avoid this, since it's repaid by borrowing from the market. Enter the market's available liquidity in the same unit as your capital. The borrow also raises utilization and so the rate, which this tab holds fixed; the Borrow simulator tab models it.</li>
         <li>The round-by-round table borrows up to the target LTV each round. The remaining gap shrinks by a factor of LTV × (1 − swap cost) per round.</li>
       </ul>
     </details>
@@ -3143,7 +3143,7 @@ function renderBorrowChart(path, basePoints, liq) {
 // [input id, URL key, default]. Defaults are an illustrative example, meant to be overwritten.
 const LOOP_FIELDS = [
   ["l-cap", "lcap", "10000"], ["l-lev", "llev", "5"], ["l-lltv", "llltv", "94.5"],
-  ["l-r", "lr", "2.5"], ["l-rw", "lrw", ""], ["l-y", "ly", "3"], ["l-sw", "lsw", "0.05"],
+  ["l-r", "lr", "2.5"], ["l-rw", "lrw", ""], ["l-liq", "lliq", ""], ["l-y", "ly", "3"], ["l-sw", "lsw", "0.05"],
 ];
 const LLTV_CHOICES = [77, 86, 91.5, 94.5, 96.5];
 const LOOP_HF_CHIPS = [1.5, 1.25, 1.1, 1.05];
@@ -3195,10 +3195,11 @@ function renderLoopInputs(v) {
     </div>
     <div>
       <div class="group-title">Market</div>
-      <div class="field-row-3">
+      <div class="market-fields">
         ${field("l-lltv", "LLTV", "", { placeholder: "e.g. 86", unit: "%", after: lltvChips })}
         ${field("l-r", "Borrow rate", "", { unit: "% APY" })}
         ${field("l-rw", "Incentives", "optional, paid on your borrow", { unit: "% APR" })}
+        ${field("l-liq", "Available liquidity", "optional, same unit as capital", { placeholder: "any" })}
       </div>
     </div>`;
 
@@ -3387,6 +3388,7 @@ function lRerun() {
   const r = readField("l-r", { def: 0, min: 0 }) / 100;
   const rw = readField("l-rw", { def: 0, min: 0 }) / 100;
   const L = readField("l-lev", { def: 1, min: 1 });
+  const liqAvail = readField("l-liq", { def: null, min: 0 }); // the market's unborrowed supply, in the capital's unit
 
   syncLoopUrl();
 
@@ -3422,7 +3424,6 @@ function lRerun() {
       return `<button type="button" class="chip${on ? " active" : ""}" data-lev="${lev}" aria-pressed="${on}" title="Set leverage to ${fmtLev(lev)}, a health factor of ${h}">${h} → ${fmtLev(lev)}</button>`;
     }).join("");
   if (focusedChip >= 0) levChips.children[focusedChip]?.focus();
-  document.getElementById("l-lev-hint").textContent = `LTV ${fmtPct(pos.ltv, 1)} of ${fmtPct(lltv, 1)} LLTV`;
 
   // Slider: its track is coloured by the health-factor band (same bands as elsewhere) at each leverage.
   const range = document.getElementById("l-lev-range");
@@ -3431,9 +3432,26 @@ function lRerun() {
   if (document.activeElement !== range) range.value = String(Math.min(L, top));
   setRiskTrack(range, (h) => (loopLeverageAtHf(h, lltv, swap) - 1) / (top - 1) * 100);
   range.setAttribute("aria-valuetext", `${fmtLev(L)}, health factor ${fmtHf(pos.hf)}`);
+  // Liquidity: opening the loop borrows the whole debt from the market (also with a flash loan, which is repaid by
+  // that borrow), so the market needs that much unborrowed supply. It caps leverage at 1 + liquidity × (1 − swap) ÷ capital.
+  const liqKnown = liqAvail != null && hasCap;
+  const liqLev = liqKnown ? 1 + liqAvail * (1 - swap) / cap : null;
+  const liqShare = liqKnown && pos.debt > 0 ? (liqAvail > 0 ? pos.debt / liqAvail : Infinity) : null;
+  const liqShort = liqShare != null && liqShare > 1 + 1e-9;
+  const liqLevShown = liqLev != null ? Math.floor(liqLev * 100) / 100 : null;
   document.getElementById("l-lev-max").textContent = `max ${fmtLev(Lmax)}`;
+  document.getElementById("l-lev-hint").textContent = `LTV ${fmtPct(pos.ltv, 1)} of ${fmtPct(lltv, 1)} LLTV` +
+    (liqLevShown != null && liqLevShown < Lmax ? ` · liquidity allows up to ${fmtLev(liqLevShown)}` : "");
+  document.getElementById("l-liq-hint").textContent = liqAvail == null ? "optional, same unit as capital"
+    : !hasCap ? "enter starting capital to compare"
+    : liqShare == null ? "no borrow at 1×"
+    : `this loop needs ${fmtAmt(pos.debt)}${Number.isFinite(liqShare) ? ` (${fmtPct(liqShare, 1)})` : ""}`;
 
   if (L >= Lmax) warnings.push(`${fmtLev(L)} is at or above the max of ${fmtLev(Lmax)} for a ${fmtPct(lltv, 1)} LLTV${swap ? " after swap costs" : ""}: the position would be liquidatable, so the borrow reverts.`);
+  if (liqShort) warnings.push(`The loop borrows ${fmtAmt(pos.debt)}, but the market ${liqAvail > 0 ? `only has ${fmtAmt(liqAvail)} available` : "has no liquidity available"}, ` +
+    `so the borrow reverts${liqLevShown > 1 ? `. This liquidity allows up to ${fmtLev(liqLevShown)}` : ""}.`);
+  else if (liqShare != null && liqShare >= 0.25) warnings.push(`The loop borrows ${fmtPct(liqShare, 0)} of the market's available liquidity. ` +
+    `That raises the market's utilization and with it the borrow rate, which this tab holds fixed. The Borrow simulator tab models the effect.`);
   // Incentives lower the cost but not the debt, so drift toward liquidation (the "Liquidated from interest" card) uses r alone.
   if (r - rw > y && L > 1) warnings.push(`The borrow rate net of incentives (${fmtPct(r - rw)}) is above the collateral yield (${fmtPct(y)} APY), so each extra turn of leverage lowers your APY.`);
   else if (swap > 0 && L > 1 && L < Lmax && ret.apy < y) {
@@ -3449,13 +3467,14 @@ function lRerun() {
   renderWarningList("l-warnings", warnings);
 
   const proj = loopProjection(pos, P, lHorizon);
-  renderLoopCards({ P, pos, ret, hLabel, Lmax, proj, amt, hasCap, liqDay: liqEarly ? liqDay : null });
+  renderLoopCards({ P, pos, ret, hLabel, Lmax, proj, amt, hasCap, liqDay: liqEarly ? liqDay : null,
+    liquidity: { avail: liqKnown ? liqAvail : null, share: liqShare, short: liqShort } });
   renderLoopSensitivity(P, Lmax, hLabel);
   renderLoopRounds(P, Lmax, amt);
   renderLoopChart(P, pos, Lmax, proj);
 }
 
-function renderLoopCards({ P, pos, ret, hLabel, Lmax, proj, amt, hasCap, liqDay }) {
+function renderLoopCards({ P, pos, ret, hLabel, Lmax, proj, amt, hasCap, liqDay, liquidity }) {
   const { L, y, r, swap, lltv } = P;
   const H = lHorizon, end = proj[proj.length - 1];
   const tone = (x) => (!(x >= 0) ? "hf-liq" : x > y + 1e-12 ? "hf-safe" : "hf-caution");
@@ -3521,6 +3540,11 @@ function renderLoopCards({ P, pos, ret, hLabel, Lmax, proj, amt, hasCap, liqDay 
   const liq = loopInterestLiquidation(pos.hf, y, r);
   const rows = [
     ["Position", hasCap ? `${amt(pos.coll)} collateral · ${amt(pos.debt)} debt` : `${fmtLev(L)} collateral · ${fmtLev(pos.debt)} debt`],
+    ["Liquidity needed", L <= 1 ? "none · no borrow"
+      : (hasCap ? fmtAmt(pos.debt) : `${fmtLev(pos.debt)} capital`) +
+        (liquidity.avail == null ? " · borrowed from the market"
+          : liquidity.short ? (liquidity.avail > 0 ? ` · only ${fmtAmt(liquidity.avail)} available` : " · none available") : ` · ${fmtPct(liquidity.share, 1)} of available`),
+      liquidity.short ? "hf-liq" : ""],
     ["Max leverage", `${fmtLev(Lmax)} · penalty ${fmtPct(liquidationIncentive(lltv) - 1, 2)}`],
     ["Loses money above", L <= 1 ? "—" : lossAt == null ? "any borrow APY" : `${fmtPct(lossAt)} borrow APY${lossAt === rLiq ? " (liquidated)" : ""}`, L > 1 && (lossAt == null || r > lossAt) ? "hf-liq" : ""],
     ["Swap costs, in + out", swap === 0 || L <= 1 ? "none"
